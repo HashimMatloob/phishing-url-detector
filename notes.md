@@ -74,3 +74,44 @@ print('@' in url)
   * Empty string `''` → `0`, `0`, `False` (doesn't crash, which means our future app must explicitly reject empty inputs instead of treating them as "0-length safe URLs").
   * `'http://google.com@evil.xyz'` → `26`, `2`, `True` (confirmed `'@' in url` flips to `True`).
   * Non-string `url = 12345` → `TypeError: object of type 'int' has no len()` (reminds us to ensure inputs are valid strings before extracting features, e.g., in Pandas if a row has `NaN`).
+
+---
+
+### Step 2: One Function Per Feature (6 Starter Features)
+
+**Workflow for Step 2:**
+1. Wrap each URL measurement inside its own reusable Python function (`def ...`) so we can call them on any URL.
+2. Return numeric values (`int`) for every feature (`1` or `0` instead of `True` or `False`) because ML models require numeric inputs.
+3. Guard the test execution block with `if __name__ == '__main__':` so importing these functions elsewhere doesn't automatically print test output.
+4. Run the script on the sample URL and test tricky edge cases (uppercase `HTTPS://`, `https://` hidden in the path, and `https-login.xyz`).
+
+#### Line-by-Line Explanation (Step 2 Code in `phase1_basics.py`)
+
+* **`def get_url_length(url):`** → **`return len(url)`**
+  * Defines a function taking one input (`url`) and returning its total character count.
+* **`def count_dots(url):`** → **`return url.count('.')`**
+  * Counts every `.` in the entire URL string.
+* **`def has_at_symbol(url):`**
+  * `if '@' in url: return 1` / `return 0`
+  * Converts the boolean check (`True`/`False`) into `1` or `0` for ML compatibility.
+* **`def count_hyphens(url):`** → **`return url.count('-')`**
+  * Counts `-` characters in the URL. *(Note: later in Step 4 / Phase 3 we will refine this to count hyphens specifically in the hostname, since normal article paths often contain hyphens.)*
+* **`def uses_https(url):`**
+  * `if url.lower().startswith('https://'): return 1` / `return 0`
+  * `.lower()` makes the check case-insensitive (`HTTPS://` still counts as HTTPS).
+  * Checking `'https://'` instead of `'https'` prevents a fake domain like `https-login.xyz` from being mistaken for HTTPS, and `.startswith(...)` ensures `http://evil.xyz/https://paypal.com` returns `0`.
+* **`def count_digits(url):`**
+  * `digits = 0` initializes a counter variable before the loop.
+  * `for ch in url:` iterates through the string one character (`ch`) at a time.
+  * `if ch.isdigit():` checks if `ch` is `'0'`–`'9'`, and `digits += 1` increments the counter.
+  * `return digits` sends back the final count (`5` for `48291` in the sample URL).
+* **`if __name__ == '__main__':`**
+  * Python sets `__name__` to `'__main__'` only when the file is run directly (`python phase1_basics.py`), and to `'phase1_basics'` when imported by another file. This keeps test prints isolated to direct runs.
+
+#### What We Observed / Broke (Step 2 Run)
+* **Output on sample URL (`http://secure-login.paypal.verify-account.xyz/update?id=48291`):**
+  * Length: `61`, Dots: `3`, Has `@`: `0`, Hyphens: `2`, Uses HTTPS: `0`, Digits: `5`
+* **Edge cases tested:**
+  * `'HTTPS://google.com'` → `1` (case-insensitive check works)
+  * `'http://evil.xyz/https://paypal.com'` → `0` (`.startswith()` ignores `https://` in the path)
+  * `'https-login.xyz'` → `0` (requiring `://` avoids matching domains starting with `https`)
