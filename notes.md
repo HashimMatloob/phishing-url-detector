@@ -115,3 +115,69 @@ print('@' in url)
   * `'HTTPS://google.com'` → `1` (case-insensitive check works)
   * `'http://evil.xyz/https://paypal.com'` → `0` (`.startswith()` ignores `https://` in the path)
   * `'https-login.xyz'` → `0` (requiring `://` avoids matching domains starting with `https`)
+
+---
+
+### Step 3: 10 URLs List + Feature Dictionary Loop
+
+**Workflow for Step 3:**
+1. Combine all 6 Step 2 functions inside a single `extract_basic_features(url)` function that returns a Python dictionary (`dict`) with fixed key names.
+2. Create a list (`sample_urls`) of 10 URLs (5 normal-looking, 5 suspicious-looking).
+3. Loop through `sample_urls` with `for url in sample_urls:`, call `extract_basic_features(url)`, and print each URL with its feature dictionary.
+4. Compare normal vs. suspicious feature profiles and test what breaks if a pasted URL has leading/trailing whitespace.
+
+#### Line-by-Line Explanation (Step 3 Additions in `phase1_basics.py`)
+
+* **`def extract_basic_features(url):`**
+  * Calls all 6 helper functions and packs their outputs into a single dictionary (`{key: value, ...}`).
+  * Fixed keys (`'url_length'`, `'dot_count'`, `'has_at'`, `'hyphen_count'`, `'uses_https'`, `'digit_count'`) keep the feature order consistent—essential later when building Pandas DataFrames and feeding arrays into scikit-learn.
+* **`sample_urls = [...]`**
+  * A Python `list` storing 10 URL strings (5 normal sites like Google, GitHub, Wikipedia, Dawn, Python docs; 5 suspicious links using `http://`, IP addresses, `@`, hyphens, digits, and `.xyz`/`.tk`/`.info`).
+* **`for url in sample_urls:`**
+  * Loops through the list one URL at a time, assigning each string to `url`.
+  * `features = extract_basic_features(url)` computes the 6-feature dictionary for that URL.
+  * `print(url)` and `print(' ->', features)` display the input and extracted features side by side.
+
+#### What We Observed / Broke (Step 3 Run)
+* **Normal vs. suspicious patterns:**
+  * Normal URLs all had `uses_https: 1`, `has_at: 0`, `hyphen_count: 0`, and mostly `digit_count: 0` (except `docs.python.org/3/...` which had `digit_count: 1` and `dot_count: 4` because of `urllib.parse.html`).
+  * Suspicious URLs triggered multiple flags together (e.g., `192.168.1.45/...` had `9` digits and `4` dots; `google.com@evil-phish-site.ru` had `has_at: 1`; `amazon-support-ticket-8821.info` still had `uses_https: 1`, showing HTTPS alone does not guarantee safety).
+* **Edge case broken ("break it on purpose"):**
+  * Passing `'  https://google.com  '` (with spaces) produced `url_length: 22` (instead of `18`) and `uses_https: 0` (instead of `1`) because `.startswith('https://')` saw leading spaces first.
+  * **Lesson:** Always `.strip()` whitespace from user-pasted URLs before extracting features!
+
+---
+
+### Step 4: Parsing Hostname & Path with `urllib.parse.urlparse`
+
+**Workflow for Step 4:**
+1. Import `urlparse` from Python's built-in `urllib.parse` module.
+2. Add `parse_url_parts(url)` to split a URL into its structured components and return `(parsed.hostname, parsed.path)`.
+3. Print `hostname` and `path` alongside the 6-feature dictionary for all 10 URLs in `sample_urls`.
+4. Test `urlparse` edge cases (a URL missing `http://` and a URL containing `@`) to understand how `urlparse` handles real-world tricky strings.
+
+#### Line-by-Line Explanation (Step 4 Additions in `phase1_basics.py`)
+
+* **`from urllib.parse import urlparse`**
+  * Imports the `urlparse` function from Python's standard library module `urllib.parse` (no extra `pip install` needed).
+* **`def parse_url_parts(url):`**
+  * `parsed = urlparse(url)` splits `url` into a `ParseResult` object containing `.scheme`, `.netloc`, `.hostname`, `.path`, `.query`, etc.
+  * `return parsed.hostname, parsed.path` returns two values as a tuple:
+    * `parsed.hostname`: the host/domain in lowercase, with port and `user@` info stripped out (or `None` if no scheme/`//` was present).
+    * `parsed.path`: the path portion after the domain and before `?` (empty string `''` if there is no path, like `https://www.google.com`).
+* **`hostname, path = parse_url_parts(url)`**
+  * Tuple unpacking: assigns the two returned values directly into `hostname` and `path` on each iteration of the loop.
+
+#### What We Observed / Broke (Step 4 Run)
+* **On `sample_urls`:**
+  * `https://www.google.com` → `hostname: www.google.com | path: ` (empty path).
+  * `http://secure-login.paypal.verify-account.xyz/update?id=48291` → `hostname: secure-login.paypal.verify-account.xyz | path: /update` (`?id=48291` goes into `.query`, not `.path`).
+  * `http://google.com@evil-phish-site.ru/signin` → `hostname: evil-phish-site.ru | path: /signin` (`urlparse` reveals the *true* destination host after `@`!).
+* **Edge case broken ("break it on purpose"):**
+  * `parse_url_parts('google.com/login')` (missing `http://`) returned `(None, 'google.com/login')`!
+  * **Lesson:** Without a scheme (`http://` or `https://`), `urlparse` treats the domain as a relative path and sets `hostname = None`. Later in `URLFeatureExtractor` and `app.py`, we must handle missing schemes and `None` hostnames safely (e.g., `parsed.hostname or ''`, and rejecting/normalizing missing schemes in the UI).
+
+### Phase 1 Checkpoint: Passed
+* `phase1_basics.py` prints `hostname`, `path`, and the 6-feature dictionary for all 10 URLs.
+* All 4 steps of Phase 1 are documented line-by-line in `notes.md`.
+* Ready to commit Phase 1 and move to **Phase 2: Meet the data with pandas**.

@@ -1,3 +1,5 @@
+from urllib.parse import urlparse
+
 # url = 'http://secure-login.paypal.verify-account.xyz/update?id=48291'
 # print(len(url))
 # print(url.count('.'))
@@ -40,12 +42,43 @@ def count_digits(url):
     return digits
 
 
+def extract_basic_features(url):
+    """Return a dictionary of the 6 starter features for a URL."""
+    return {
+        'url_length': get_url_length(url),
+        'dot_count': count_dots(url),
+        'has_at': has_at_symbol(url),
+        'hyphen_count': count_hyphens(url),
+        'uses_https': uses_https(url),
+        'digit_count': count_digits(url),
+    }
+
+
+def parse_url_parts(url):
+    """Return the hostname and path extracted from the URL."""
+    parsed = urlparse(url)
+    return parsed.hostname, parsed.path
+
+
 if __name__ == '__main__':
-    sample_url = 'http://secure-login.paypal.verify-account.xyz/update?id=48291'
-    print('URL:', sample_url)
-    print('Length:', get_url_length(sample_url))
-    print('Dots:', count_dots(sample_url))
-    print('Has @:', has_at_symbol(sample_url))
-    print('Hyphens:', count_hyphens(sample_url))
-    print('Uses HTTPS:', uses_https(sample_url))
-    print('Digits:', count_digits(sample_url))
+    sample_urls = [
+        # 5 normal-looking URLs
+        'https://www.google.com',
+        'https://github.com/login',
+        'https://www.wikipedia.org/wiki/Python',
+        'https://www.dawn.com/news',
+        'https://docs.python.org/3/library/urllib.parse.html',
+        # 5 suspicious-looking URLs
+        'http://secure-login.paypal.verify-account.xyz/update?id=48291',
+        'http://192.168.1.45/bank-login/verify.php',
+        'http://google.com@evil-phish-site.ru/signin',
+        'http://account-security-alert.tk/confirm?user=994812',
+        'https://amazon-support-ticket-8821.info/billing/update',
+    ]
+
+    for url in sample_urls:
+        features = extract_basic_features(url)
+        hostname, path = parse_url_parts(url)
+        print(url)
+        print(' -> hostname:', hostname, '| path:', path)
+        print(' -> features:', features)
