@@ -181,3 +181,214 @@ print('@' in url)
 * `phase1_basics.py` prints `hostname`, `path`, and the 6-feature dictionary for all 10 URLs.
 * All 4 steps of Phase 1 are documented line-by-line in `notes.md`.
 * Ready to commit Phase 1 and move to **Phase 2: Meet the data with pandas**.
+
+---
+
+## Phase 2: Meet the Data with `pandas`
+
+**Goal:** Load the real PhiUSIIL dataset (~54 MB), inspect its columns and class counts, flip the labels so `phishing = 1`, and keep only the two columns needed (`URL` and `is_phishing`).
+
+### Step 1: Load & Inspect the Raw Dataset (`src/data.py`)
+
+**Workflow for Step 1:**
+1. Create the `src/` package (`src/__init__.py` + `src/data.py`) so data-loading code can be reused across training and evaluation scripts.
+2. Define a relative path (`Path("data") / "PhiUSIIL_Phishing_URL_Dataset.csv"`) so the code works across Windows, Linux, and macOS without hard-coded user paths.
+3. Load the CSV into a `pandas.DataFrame` using `pd.read_csv(filepath)`.
+4. Print `.shape`, `.columns`, `.info()`, and `.head(3)` to inspect rows, column types, missing values, and memory usage.
+5. Break it on purpose with a nonexistent path (`data/missing.csv`) to verify how `FileNotFoundError` behaves.
+
+#### Line-by-Line Explanation (Step 1 Code in `src/data.py`)
+
+* **`from pathlib import Path`** / **`import pandas as pd`**
+  * `Path` builds OS-independent relative file paths (`/` works cleanly on Linux, macOS, and Windows).
+  * `pd` is the standard community alias for `pandas`.
+* **`DEFAULT_DATA_PATH = Path("data") / "PhiUSIIL_Phishing_URL_Dataset.csv"`**
+  * Stores the default relative path to the dataset CSV in one constant so we never repeat or hard-code paths.
+* **`def load_raw_dataset(filepath=DEFAULT_DATA_PATH):`**
+  * Defines a reusable function with a default parameter: calling `load_raw_dataset()` uses `DEFAULT_DATA_PATH`, while passing a custom path overrides it.
+  * `return pd.read_csv(filepath)` parses the CSV file into a `DataFrame` (2D table) and returns it.
+* **`raw_df.shape`** → Tuple `(rows, columns)` showing `(235795, 55)`.
+* **`list(raw_df.columns)`** → Prints all 55 column names cleanly as a Python list.
+* **`raw_df.info()`** → Prints each column's index, name, non-null count, data type (`str`, `int64`, `float64`), and total DataFrame memory (`115.9 MB`).
+* **`raw_df.head(3)`** → Displays the first 3 rows to preview real entries.
+
+#### What We Observed / Broke (Phase 2, Step 1 Run)
+* **Shape:** `(235795, 55)` — 235,795 URLs and 55 columns.
+* **Missing values:** Every single column has `235795 non-null` rows (0 missing values in the raw CSV!).
+* **Why 53 columns must be dropped:** Columns like `LineOfCode`, `HasTitle`, `NoOfImage`, `NoOfCSS`, `NoOfJS`, `HasPasswordField`, and `URLSimilarityIndex` come from downloading/inspecting the webpage or dataset-specific similarity math. Since our detector judges **URL text only** (never visits sites), we will keep only `'URL'` and the flipped `'label'` column in Step 2.
+* **Break test (`load_raw_dataset('data/missing.csv')`):** Raised `FileNotFoundError: [Errno 2] No such file or directory: 'data/missing.csv'`, confirming that any user cloning the repo must place the CSV in `data/` before running training.
+
+---
+
+### Step 2: Flip Labels & Clean to 2 Columns (`src/data.py`)
+
+**Workflow for Step 2:**
+1. Select only `URL` and `label` from `raw_df` (using `.copy()` so we don't mutate `raw_df`).
+2. Flip the label (`1 - df["label"]`) into a new column `is_phishing` so `1 = phishing` and `0 = legitimate` (matching standard ML binary classification where `1` is the positive/target class we want high recall on).
+3. Return only `["URL", "is_phishing"]`.
+4. Verify class counts before and after flipping, plus check for missing values and duplicate URLs.
+
+#### Line-by-Line Explanation (Step 2 Code in `src/data.py`)
+
+* **`def clean_dataset(raw_df):`**
+  * **`df = raw_df[["URL", "label"]].copy()`**
+    * Double brackets `[["URL", "label"]]` select a subset of columns as a DataFrame (single brackets `["URL"]` would return a 1D `Series`).
+    * `.copy()` creates an independent DataFrame in memory so adding `is_phishing` does not trigger a pandas `SettingWithCopyWarning` or modify `raw_df`.
+  * **`df["is_phishing"] = 1 - df["label"]`**
+    * Vectorized subtraction across all 235,795 rows at once: raw `1` (legit) becomes `0`, raw `0` (phishing) becomes `1`.
+  * **`return df[["URL", "is_phishing"]]`**
+    * Drops the original `label` column so only the two clean columns remain.
+* **`def load_clean_dataset(filepath=DEFAULT_DATA_PATH):`**
+  * Convenience wrapper combining `load_raw_dataset` + `clean_dataset` for Phase 3–5 scripts.
+* **`clean_df.isna().sum()`** & **`clean_df["URL"].duplicated().sum()`**
+  * `.isna().sum()` counts missing (`NaN`) cells in each column.
+  * `.duplicated().sum()` counts repeated URLs in the dataset.
+
+#### What We Observed (Phase 2, Step 2 Run)
+* **Shape reduced:** `(235795, 55)` → `(235795, 2)`.
+* **Exact Checkpoint Match:**
+  * Raw `label`: `1` (legitimate) = `134,850`, `0` (phishing) = `100,945`.
+  * Cleaned `is_phishing`: `0` (legitimate) = `134,850`, `1` (phishing) = `100,945`.
+* **Missing values:** `0` in `URL` and `0` in `is_phishing`.
+* **Duplicate URLs found:** `425` duplicate URLs exist in the raw CSV (worth noting in our report/viva, though we keep the full 235,795 rows here to match the guide's exact checkpoint counts).
+
+---
+
+### Step 3: Inspect Real URLs, `.groupby()`, & Save Sample Row (`src/data.py`)
+
+**Workflow for Step 3:**
+1. Filter `clean_df` by class (`is_phishing == 1` vs `is_phishing == 0`) and sample 10 URLs from each with a fixed `random_state=42` so results are reproducible.
+2. Compute each URL's character length (`.str.len()`) and group by `is_phishing` (`.groupby("is_phishing")`) to compare count, mean, median, min, and max URL lengths across classes.
+3. Print one full sample phishing row from `raw_df` (with key columns) to include in Section 3 (*Dataset description*) of the final report.
+4. Record dataset patterns and potential dataset quirks in this learning log.
+
+#### Line-by-Line Explanation (Step 3 Additions in `src/data.py`)
+
+* **`clean_df[clean_df["is_phishing"] == 1]["URL"].sample(n, random_state=random_state)`**
+  * `clean_df["is_phishing"] == 1` creates a True/False mask selecting only phishing rows.
+  * `["URL"]` pulls just the URL column, and `.sample(10, random_state=42)` picks 10 reproducible random rows.
+* **`stats_df["url_length"] = stats_df["URL"].str.len()`**
+  * `.str.len()` applies Python's `len()` across every URL string in the column in one vectorized call.
+* **`stats_df.groupby("is_phishing")["url_length"].agg(["count", "mean", "median", "min", "max"])`**
+  * Splits the rows into two groups (`0` = legitimate, `1` = phishing) and computes summary statistics for `url_length` inside each group.
+* **`sample_phish_row = raw_df[raw_df["label"] == 0].iloc[0]`**
+  * Filters `raw_df` to phishing rows (`label == 0`) and uses `.iloc[0]` to grab the very first matching row by integer position.
+
+#### What We Observed (Phase 2, Step 3 Run)
+* **URL length by class:**
+  * **Legitimate (`0`):** `134,850` URLs — mean `27.23`, median `27.0`, min `16`, **max `58`**.
+  * **Phishing (`1`):** `100,945` URLs — mean `46.24`, median `34.0`, min `14`, **max `6097`**.
+* **Patterns noticed in sampled URLs:**
+  * All 10 sampled **legitimate** URLs are short `https://www.<domain>` homepage URLs with no paths (e.g., `https://www.atelierozmoz.be`, `https://www.wausauschools.org`).
+  * **Phishing** URLs show much more variety: random hex domains (`http://www.v2cde1b0d66c767a23cfb34c14552836d3.ws`), free-hosting subdomains (`https://jumptruegallery.000webhostapp.com/download-documents`), `@` tricks (`https://leszek.arekhasnik.pl/add/email@example.com`), hyphenated IPs (`https://193-42-33-145.cprapid.com/`), and longer paths—though some phishing URLs also look short (`http://www.soeme.com`) or use `https://`.
+* **Important dataset quirk discovered early:**
+  * Legitimate URLs in PhiUSIIL have a maximum length of only `58` characters and look mostly like clean homepages! In the real world, legitimate deep links (like news articles or Wikipedia pages) are longer than `58` chars and have paths—so we must watch for this in Phase 3 histograms and Phase 7 real-world testing!
+* **Sample raw row for the report (first phishing row):**
+  * `URL`: `http://www.teramill.com` | `URLLength`: `22` | `Domain`: `www.teramill.com` | `TLD`: `com` | `NoOfSubDomain`: `1` | `IsHTTPS`: `0` | `LineOfCode`: `2` | `label`: `0` (raw phishing)
+
+### Phase 2 Checkpoint: Passed
+* Two-column DataFrame `["URL", "is_phishing"]` has exact counts: **`134,850` legitimate (`0`)** and **`100,945` phishing (`1`)**, `0` missing values.
+* `src/data.py` is clean and ready to be imported by Phase 3+.
+
+---
+
+## Phase 3: The Feature Extractor (`src/features.py` & `src/plots.py`)
+
+**Goal:** Turn the Phase 1 functions into a reusable OOP class (`URLFeatureExtractor`), extract all 14 URL-text features across all 235,795 rows, plot class-split histograms, and check for dataset quirks.
+
+### Workflow
+1. Define `URLFeatureExtractor` in `src/features.py` with a fixed `FEATURE_NAMES` list so training and the Streamlit app always use the exact same 14 columns in the exact same order.
+2. Implement `extract(url)` (returns an ordered dictionary of 14 numbers) and `explain(url)` (returns plain-language warnings using data-driven thresholds).
+3. Apply `extract_dataframe` across all 235,795 URLs and save `data/features.csv` (~7.1 MB, took ~4.9 s).
+4. Inspect per-class means, medians, quantiles, and single-feature separation rates.
+5. Plot overlapping class-split histograms in `src/plots.py` → `plots/phase3_feature_histograms.png`.
+
+### Line-by-Line Explanation (`src/features.py`)
+
+* **`FEATURE_NAMES = [...]`**
+  * Fixed list of 14 feature keys (`url_length`, `dot_count`, `has_at`, `domain_hyphens`, `uses_https`, `digit_count`, `has_ip`, `subdomain_count`, `suspicious_keyword_count`, `has_punycode`, `path_length`, `query_param_chars`, `is_shortener`, `special_char_count`).
+* **`SUSPICIOUS_KEYWORDS` / `URL_SHORTENERS` / `_IPV4_PATTERN`**
+  * Class-level constants: common phishing pressure words (`login`, `verify`, `secure`, `account`, `update`, `bank`), common link shorteners (`bit.ly`, `tinyurl.com`, `t.co`, etc.), and a compiled regex (`re.compile(r"^(?:\d{1,3}\.){3}\d{1,3}$")`) to detect IPv4 hostnames.
+* **`__init__(self, ...)`**
+  * Stores `self.feature_names = list(self.FEATURE_NAMES)` and data-driven warning thresholds chosen from legitimate-class quantiles (`max_url_length=50`, `max_dots=3`, `max_domain_hyphens=1`, `max_digits=3`, `max_subdomains=1`, `max_path_length=30`, `max_query_chars=3`, `max_special_chars=8`).
+* **`_clean_and_parse(url)` (`@staticmethod`)**
+  * Strips whitespace (`str(url).strip()`). If `://` is missing, temporarily prepends `"http://"` only for `urlparse(...)` so `parsed.hostname` is not `None` (remembering what we broke in Phase 1 Step 4!). Note that `uses_https` still checks the original `clean_url.lower().startswith("https://")`, so missing-scheme URLs do not falsely get `uses_https = 1`.
+* **`_count_subdomains(cls, hostname)` (`@classmethod`)**
+  * Splits `hostname` on `"."`, ignores leading `"www"` (so `https://www.google.com` counts as `0` extra subdomains), and returns `max(len(parts) - 2, 0)`. Returns `0` for IP addresses.
+* **`extract(self, url)`**
+  * Computes all 14 numeric features and returns them as a Python `dict`.
+* **`explain(self, url)`**
+  * Checks empty input first; otherwise calls `self.extract(clean_url)` and appends plain-language warnings for every rule triggered.
+* **`extract_dataframe(self, urls)`** & **`build_and_save_features(...)`**
+  * Runs `self.extract(u)` over a Series of URLs, builds a DataFrame with `columns=self.feature_names`, attaches `is_phishing`, and saves `data/features.csv`.
+
+### Line-by-Line Explanation (`src/plots.py`)
+* **`plot_feature_histograms(features_df, columns=..., output_path=...)`**
+  * Splits `features_df` into `legit` (`is_phishing == 0`) and `phish` (`is_phishing == 1`).
+  * Creates a 2×2 Matplotlib figure (`plt.subplots(2, 2, figsize=(11, 8))`).
+  * Clips extreme 99.5th-percentile outliers (`clip(upper=upper)`) so one 6,097-character URL doesn't squash the entire x-axis.
+  * Plots normalized (`density=True`) semi-transparent (`alpha=0.6`) histograms so the two unequal class sizes (134,850 vs 100,945) can be compared fairly on the same y-scale.
+
+### What We Observed & Dataset Quirks Discovered (Phase 3 Run)
+* **Checkpoint test (`explain('http://paypal.secure-login.xyz/verify')`):**
+  * Returned `['Connection is not HTTPS.', 'Contains words often used to pressure users: login, verify, secure.']`.
+* **Visible class differences in `plots/phase3_feature_histograms.png`:**
+  * `url_length`: Legitimate tightly clusters around 20–40 chars (95th pct = `36`, 99th pct = `40`, max = `58`), while phishing has a heavy right tail past 50–200+.
+  * `digit_count`: Legitimate is almost always `0` digits (99th pct = `2`), whereas phishing spreads out across 1–20+ digits (mean `4.338` vs `0.051`).
+  * `subdomain_count`: Legitimate centers at `0`, while phishing shifts higher (`mean 0.743` vs `0.162`).
+* **Two major single-feature dataset quirks in PhiUSIIL (critical for Viva & Phase 7!):**
+  1. **`uses_https == 1`:** **100.00% (`134,850 / 134,850`)** of legitimate URLs in PhiUSIIL use HTTPS, while **48.74%** of phishing URLs also use HTTPS (so any `http://` URL in this dataset is 100% phishing).
+  2. **`path_length == 0`:** **100.00% (`134,850 / 134,850`)** of legitimate URLs in PhiUSIIL have `path_length == 0` (root homepages only!), while **59.86%** of phishing URLs have `path_length > 0`.
+  * *Why this matters:* Any model trained on PhiUSIIL may achieve very high test accuracy partly by exploiting `path_length == 0` and `uses_https == 1`, even though real-world legitimate websites very frequently have paths (e.g., `/wiki/Python`, `/news`). We will specifically test this on our own URLs in Phase 7!
+
+### Phase 3 Checkpoint: Passed
+* `URLFeatureExtractor` and `explain()` work on the checkpoint URL and edge cases (IP, Punycode, shortener, empty string).
+* Full feature table saved at `data/features.csv` (`(235795, 15)`).
+* Class-split histograms saved at `plots/phase3_feature_histograms.png` and dataset quirks documented.
+
+---
+
+## Phase 4: Your First Models (`src/models.py`)
+
+**Goal:** Build `ModelTrainer` and run one end-to-end comparison of **Gaussian Naive Bayes**, **k-Nearest Neighbors (kNN)**, and **MLP Neural Network** on a shared 50,000-row stratified sample.
+
+### Workflow
+1. Load `data/features.csv` and take a **stratified 50,000-row sample** (`sample_seed=42`) so class proportions stay identical (`28,595` legitimate / `21,405` phishing) and kNN stays fast enough for 5-repeat experiments later.
+2. Perform an **80/20 stratified train/test split** (`40,000` train / `10,000` test).
+3. Fit `StandardScaler` on **`X_train` only** (`fit_transform(X_train)`), then apply that exact scaler to `X_test` (`transform(X_test)`)—preventing test-set statistics from leaking into training.
+4. Train `GaussianNB`, `KNeighborsClassifier(n_neighbors=5)`, and `MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, early_stopping=True)`.
+5. Measure **Accuracy, Precision, Recall, F1** (for `is_phishing == 1`), **Confusion Matrix**, and `train_time_s` / `predict_time_s`.
+
+### Line-by-Line Explanation (`src/models.py`)
+
+* **`load_sample(self, features_path=...)`**
+  * Reads `data/features.csv`, selects the 14 columns in `self.feature_names` as `X` and `is_phishing` as `y`.
+  * Uses `train_test_split(..., train_size=50000, stratify=y, random_state=42)` so the 50k sample preserves the exact ~57.2% / ~42.8% class balance.
+* **`split_and_scale(self, X, y, random_state=42)`**
+  * Splits `X, y` into 80% train and 20% test (`test_size=0.2, stratify=y`).
+  * `scaler = StandardScaler()` standardizes every feature to mean `0` and std `1` (`(x - mean) / std`) so large-range features (`url_length`) do not overpower binary `0/1` features (`has_at`) in kNN distances or MLP gradients.
+  * `scaler.fit_transform(X_train)` computes mean/std from training rows only; `scaler.transform(X_test)` reuses those training stats on test rows (no leakage).
+* **`build_models(self, random_state=42)`**
+  * Creates fresh untrained instances of `GaussianNB()`, `KNeighborsClassifier(n_neighbors=5)`, and `MLPClassifier(...)`.
+* **`train_and_evaluate_once(self, X, y, random_state=42)`**
+  * Loops over the 3 models, times `.fit(...)` and `.predict(...)` with `time.perf_counter()`, and computes `accuracy_score`, `precision_score`, `recall_score`, `f1_score` (`pos_label=1`), and `confusion_matrix`.
+
+### Key Concepts (Viva Prep)
+* **Why a test set exists:** Accuracy on training data only measures memorization; a held-out test set measures generalization to unseen URLs.
+* **Confusion matrix `[[TN, FP], [FN, TP]]`:**
+  * **TN (True Negative):** Legitimate URL correctly marked `Looks safe`.
+  * **FP (False Positive):** Legitimate URL wrongly flagged `Phishing` (annoying false alarm).
+  * **FN (False Negative):** Phishing URL wrongly marked `Looks safe` (**the dangerous mistake**, because a user might click a real phishing link!).
+  * **TP (True Positive):** Phishing URL correctly caught as `Phishing`.
+* **Why Recall on the phishing class (`TP / (TP + FN)`) matters most:** High recall means fewer false negatives (fewer missed phishing links).
+
+### What We Observed (Phase 4 Single-Run Results, `random_state=42`)
+* **Metrics table (on 10,000 test URLs: `5,719` legit + `4,281` phishing):**
+  * **Naive Bayes:** Accuracy `0.9913` | Precision `0.9962` | Recall `0.9834` | F1 `0.9898` | Train `0.021s` | Predict `0.002s` | CM `[[5703, 16], [71, 4210]]`
+  * **kNN:** Accuracy `0.9979` | Precision `0.9993` | Recall `0.9958` | F1 `0.9975` | Train `0.087s` | Predict **`6.377s`** | CM `[[5716, 3], [18, 4263]]`
+  * **MLP:** Accuracy **`0.9982`** | Precision `0.9991` | Recall **`0.9967`** | F1 **`0.9979`** | Train `3.685s` | Predict **`0.006s`** | CM `[[5715, 4], [14, 4267]]`
+* **`predict_proba` test on `http://paypal.secure-login.xyz/verify`:** All three models output `phishing_prob = 1.0000`.
+* **Key observation:** **MLP** achieved the highest Recall (`0.9967`, only `14` missed phishing URLs) and highest F1 (`0.9979`) while predicting in `0.006s` (~1,000× faster at prediction time than kNN's `6.377s`!).
+
+### Phase 4 Checkpoint: Passed
+* All 3 models trained, scaled cleanly without leakage, and compared across 4 metrics + confusion matrices + timing.
