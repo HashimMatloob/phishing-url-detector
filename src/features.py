@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
-from src.data import load_clean_dataset
+from src.data import deduplicate_by_host, load_clean_dataset
 
 
 class URLFeatureExtractor:
@@ -253,6 +253,30 @@ class URLFeatureExtractor:
         # Return in the exact order of the feature-names list, because the scaler
         # and models read columns by position, not by name
         return {name: values[name] for name in self.HOST_FEATURE_NAMES}
+
+    def extract_host_dataframe(self, urls):
+        """Extract the 9 host-only features for an iterable/Series of URLs."""
+        records = [self.extract_host_features(u) for u in urls]
+        return pd.DataFrame(records, columns=self.host_feature_names)
+
+
+def build_and_save_host_features(
+    output_path=Path("data") / "features_exp_b.csv",
+):
+    """Dedupe by normalized host, extract Experiment B features, and save to CSV."""
+    clean_df = load_clean_dataset()
+    extractor = URLFeatureExtractor()
+    deduped_df = deduplicate_by_host(clean_df, extractor.normalize_host)
+
+    feat_df = extractor.extract_host_dataframe(deduped_df["URL"])
+    feat_df["normalized_host"] = deduped_df["normalized_host"].values
+    feat_df["is_phishing"] = deduped_df["is_phishing"].values
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    feat_df.to_csv(output_path, index=False)
+    print(f"\nSaved Experiment B features {feat_df.shape} to: {output_path}")
+    return feat_df
 
 def build_and_save_features(
     output_path=Path("data") / "features.csv",

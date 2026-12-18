@@ -62,6 +62,7 @@ def plot_feature_histograms(
 def plot_model_comparison(
     summary_df,
     output_path=Path("plots") / "phase5_model_comparison.png",
+    title="5-Run Model Comparison (PhiUSIIL 50k Stratified Sample)",
 ):
     """Plot a grouped bar chart with error bars (mean +/- std) for the 3 models."""
     metrics = ["accuracy", "precision", "recall", "f1"]
@@ -71,11 +72,13 @@ def plot_model_comparison(
 
     fig, ax = plt.subplots(figsize=(10, 5.5))
     colors = ["#4c72b0", "#dd8452", "#55a868"]
+    all_means = []
 
     for idx, model_name in enumerate(models):
         row = summary_df[summary_df["model"] == model_name].iloc[0]
         means = [row[f"{m}_mean"] for m in metrics]
         stds = [row[f"{m}_std"] for m in metrics]
+        all_means.extend(means)
         offset = (idx - 1) * width
         bars = ax.bar(
             x + offset,
@@ -89,18 +92,22 @@ def plot_model_comparison(
         for bar, val in zip(bars, means):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                val + 0.002,
+                val + 0.005,
                 f"{val:.3f}",
                 ha="center",
                 va="bottom",
                 fontsize=8,
             )
 
+    min_val = min(all_means) if all_means else 0.0
+    y_bottom = 0.95 if min_val >= 0.955 else max(0.0, round(min_val - 0.1, 1))
+    y_top = 1.008 if min_val >= 0.955 else 1.06
+
     ax.set_xticks(x)
     ax.set_xticklabels(["Accuracy", "Precision", "Recall", "F1 Score"])
-    ax.set_ylim(0.95, 1.008)
+    ax.set_ylim(y_bottom, y_top)
     ax.set_ylabel("Score (5-run mean ± std)")
-    ax.set_title("5-Run Model Comparison (PhiUSIIL 50k Stratified Sample)")
+    ax.set_title(title)
     ax.legend()
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     fig.tight_layout()
@@ -160,6 +167,7 @@ def plot_confusion_matrices(
 def plot_feature_importance(
     importance_df,
     output_path=Path("plots") / "phase5_feature_importance.png",
+    title="Permutation Feature Importance (Best Model: MLP)",
 ):
     """Plot horizontal bar chart of permutation feature importance."""
     ordered = importance_df.sort_values("importance_mean", ascending=True)
@@ -173,7 +181,7 @@ def plot_feature_importance(
         color="#4c72b0",
     )
     ax.set_xlabel("Mean Decrease in F1 Score (Permutation Importance)")
-    ax.set_title("Permutation Feature Importance (Best Model: MLP)")
+    ax.set_title(title)
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     fig.tight_layout()
 

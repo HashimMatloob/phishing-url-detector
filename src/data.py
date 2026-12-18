@@ -1,9 +1,11 @@
 """Data loading and preparation helpers for the PhiUSIIL phishing dataset."""
 
+import io
 from pathlib import Path
 import pandas as pd
 
 DEFAULT_DATA_PATH = Path("data") / "PhiUSIIL_Phishing_URL_Dataset.csv"
+DEFAULT_REALISTIC_TEST_PATH = Path("data") / "realistic_test_urls.csv"
 
 
 def load_raw_dataset(filepath=DEFAULT_DATA_PATH):
@@ -22,6 +24,71 @@ def load_clean_dataset(filepath=DEFAULT_DATA_PATH):
     """Load the CSV and return the cleaned two-column DataFrame."""
     raw_df = load_raw_dataset(filepath)
     return clean_dataset(raw_df)
+
+
+def deduplicate_by_host(clean_df, normalize_fn):
+    """Keep one row per normalized host and drop hosts that appear with both labels."""
+    df = clean_df.copy()
+
+    print("Class counts BEFORE host deduplication (0=legitimate, 1=phishing):")
+    print(df["is_phishing"].value_counts().sort_index())
+    print("Total rows before:", len(df))
+
+    # Normalize every URL to its lowercase domain without 'www.'
+    df["normalized_host"] = [normalize_fn(url) for url in df["URL"]]
+
+    # Drop any row whose host could not be parsed (empty string)
+    empty_count = int((df["normalized_host"] == "").sum())
+    if empty_count > 0:
+        print(f"Dropping {empty_count} rows with empty normalized host.")
+        df = df[df["normalized_host"] != ""].copy()
+
+    # Find hosts that appear as BOTH legitimate (0) and phishing (1)
+    labels_per_host = df.groupby("normalized_host")["is_phishing"].nunique()
+    conflicting_hosts = labels_per_host[labels_per_host > 1].index
+    conflict_rows = int(df["normalized_host"].isin(conflicting_hosts).sum())
+    print(
+        f"Conflicting hosts with both labels: {len(conflicting_hosts)} hosts "
+        f"({conflict_rows} rows dropped)"
+    )
+
+    df = df[~df["normalized_host"].isin(conflicting_hosts)].copy()
+
+    # Keep only one row per normalized host so train and test never share the same domain
+    before_dedupe = len(df)
+    df = df.drop_duplicates(subset=["normalized_host"], keep="first").reset_index(drop=True)
+    print(f"Duplicate-host rows removed: {before_dedupe - len(df)}")
+
+    print("\nClass counts AFTER host deduplication (0=legitimate, 1=phishing):")
+    print(df["is_phishing"].value_counts().sort_index())
+    print("Total rows after:", len(df))
+
+    return df
+
+
+def load_realistic_test_urls(filepath=DEFAULT_REALISTIC_TEST_PATH):
+    """Load the held-out realistic test CSV (skips # comment lines and blank rows)."""
+    with open(filepath, "r", encoding="utf-8") as handle:
+        # Only skip lines that start with '#'; keep '#' if it appears inside a URL fragment.
+        kept_lines = [
+            line for line in handle if line.strip() and not line.lstrip().startswith("#")
+        ]
+
+    df = pd.read_csv(io.StringIO("".join(kept_lines)))
+    df = df.dropna(subset=["url", "label"]).copy()
+
+    df["url"] = df["url"].astype(str).str.strip()
+    df = df[df["url"] != ""].copy()
+
+    df["label"] = df["label"].astype(int)
+    if not set(df["label"].unique()).issubset({0, 1}):
+        raise ValueError("Labels in realistic_test_urls.csv must be 0 or 1.")
+
+    if "note" not in df.columns:
+        df["note"] = ""
+    df["note"] = df["note"].fillna("").astype(str).str.strip()
+
+    return df.reset_index(drop=True)
 
 
 def print_class_samples_and_stats(raw_df, clean_df, n=10, random_state=42):

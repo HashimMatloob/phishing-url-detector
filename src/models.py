@@ -31,6 +31,7 @@ class ModelTrainer:
         n_neighbors=5,
         mlp_hidden_layers=(64, 32),
         mlp_max_iter=300,
+        feature_names=None,
     ):
         """Configure sampling, train/test split, and model hyperparameters."""
         self.sample_size = sample_size
@@ -39,7 +40,10 @@ class ModelTrainer:
         self.n_neighbors = n_neighbors
         self.mlp_hidden_layers = mlp_hidden_layers
         self.mlp_max_iter = mlp_max_iter
-        self.feature_names = list(URLFeatureExtractor.FEATURE_NAMES)
+        if feature_names is not None:
+            self.feature_names = list(feature_names)
+        else:
+            self.feature_names = list(URLFeatureExtractor.FEATURE_NAMES)
 
     def load_sample(self, features_path=Path("data") / "features.csv"):
         """Load extracted features and return a shared stratified sample (X, y)."""
