@@ -29,6 +29,19 @@ class URLFeatureExtractor:
         "special_char_count",
     ]
 
+    # Experiment B uses host-only features (no https, path, query, keywords, @, or subdomains).
+    HOST_FEATURE_NAMES = [
+        "host_length",
+        "dot_count",
+        "hyphen_count",
+        "digit_count",
+        "digit_ratio",
+        "special_char_count",
+        "has_ip",
+        "has_punycode",
+        "tld_length",
+    ]
+
     SUSPICIOUS_KEYWORDS = (
         "login",
         "verify",
@@ -66,6 +79,7 @@ class URLFeatureExtractor:
     ):
         """Initialize extractor with fixed feature order and warning thresholds."""
         self.feature_names = list(self.FEATURE_NAMES)
+        self.host_feature_names = list(self.HOST_FEATURE_NAMES)
         self.max_url_length = max_url_length
         self.max_dots = max_dots
         self.max_domain_hyphens = max_domain_hyphens
@@ -181,6 +195,64 @@ class URLFeatureExtractor:
         records = [self.extract(u) for u in urls]
         return pd.DataFrame(records, columns=self.feature_names)
 
+    def normalize_host(self, url):
+        """Return lowercase hostname with leading 'www.' removed (Experiment B)."""
+        # 1. Safe cleanup: handles None and empty input
+        text = str(url or "").strip().lower()
+        if text == "":
+            return ""
+
+        # 2. urlparse only finds the host if there is a scheme, so add one if missing
+        if "://" not in text:
+            text = "http://" + text
+
+        # 3. .hostname drops scheme, port, userinfo, path, query and fragment.
+        #    Very malformed input can raise ValueError, so we catch it.
+        try:
+            host = urlparse(text).hostname or ""
+        except ValueError:
+            return ""
+
+        # 4. Remove a leading 'www.' (removeprefix, NOT lstrip, which would eat the w in wikipedia.org)
+        host = host.removeprefix("www.")
+
+        # 5. Return the normalized host
+        return host
+
+    def extract_host_features(self, url):
+        """Extract the 9 host-only features for Experiment B as an ordered dict."""
+        host = self.normalize_host(url)
+
+        host_length = len(host)
+        dot_count = host.count(".")
+        hyphen_count = host.count("-")
+        digit_count = sum(1 for ch in host if ch.isdigit())
+        digit_ratio = digit_count / host_length if host_length > 0 else 0.0
+        special_char_count = sum(1 for ch in host if not ch.isalnum())
+        has_ip = 1 if self._IPV4_PATTERN.search(host) else 0
+        has_punycode = 1 if "xn--" in host else 0
+
+        # TLD length is the length of the last part after the final dot (0 for IPs or no dot)
+        if "." in host and has_ip == 0:
+            tld_length = len(host.split(".")[-1])
+        else:
+            tld_length = 0
+
+        values = {
+            "host_length": host_length,
+            "dot_count": dot_count,
+            "hyphen_count": hyphen_count,
+            "digit_count": digit_count,
+            "digit_ratio": digit_ratio,
+            "special_char_count": special_char_count,
+            "has_ip": has_ip,
+            "has_punycode": has_punycode,
+            "tld_length": tld_length,
+        }
+
+        # Return in the exact order of the feature-names list, because the scaler
+        # and models read columns by position, not by name
+        return {name: values[name] for name in self.HOST_FEATURE_NAMES}
 
 def build_and_save_features(
     output_path=Path("data") / "features.csv",
