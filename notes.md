@@ -494,3 +494,45 @@ print('@' in url)
 
 ### Phase 6 Checkpoint: Passed
 * `app.py` runs cleanly end-to-end from saved `models/` artifacts with zero deprecation warnings or exceptions.
+
+---
+
+## Phase 7 & Bias Fix: Experiment A vs. Experiment B (Steps 1–5)
+
+**Problem discovered during app review:** Typing `https://example.com`, `https://hec.gov.pk`, or `https://www.dawn.com/news` into the Phase 6 app triggered **Phishing** verdicts (`~97.5%–99.8%` on MLP/kNN), even though those are clearly legitimate domains.
+
+### Step 1: Reproducing the Collection Bias (`src/bias_check.py`)
+* **Workflow:** Measured the per-class percentage of URLs having `www.`, a path, `https://`, and a non-`www` subdomain, plus per-class `mean / min / max` across all 14 Experiment A features.
+* **Exact numbers (`results/bias_shares.csv` & `results/bias_collection_chart.png`):**
+  * **Legitimate (`134,850` URLs):** `has_www = 100.00%`, `has_path = 0.00%`, `uses_https = 100.00%`, `has_non_www_subdomain = 14.82%`.
+  * **Phishing (`100,945` URLs):** `has_www = 41.35%`, `has_path = 59.86%`, `uses_https = 48.74%`, `has_non_www_subdomain = 56.74%`.
+  * **Why `https://example.com` failed in Experiment A:** Every legitimate URL in PhiUSIIL had `dot_count >= 2` (`min = 2.0`), `special_char_count >= 5` (`min = 5.0`), and `path_length == 0` (`max = 0.0`). Any legitimate URL omitting `www.` (`dot_count = 1`) or including a normal path looked "unprecedentedly phishing" to the models.
+
+### Step 2: Freezing Experiment A (`src/freeze_exp_a.py`)
+* Copied the original 14-feature pipeline (`models/exp_a/*.joblib`) and 5-run results (`results/exp_a_*`) using `shutil.copy2` without modifying or deleting the originals, preserving an untouched baseline (`99.77%` MLP accuracy on PhiUSIIL).
+
+### Step 3: Building Experiment B — Debiased Host-Only (`src/features.py`, `src/data.py`, `src/train_exp_b.py`)
+* **3a–3c (`URLFeatureExtractor.normalize_host` & `extract_host_features`):**
+  * `normalize_host(url)` cleans/lowercases input, prepends `http://` if missing, extracts `.hostname` via `urlparse` (dropping scheme, port, `user@`, path, query, fragment; catching `ValueError`), and removes leading `"www."` with `.removeprefix("www.")` (not `.lstrip("www.")`, which would damage `wikipedia.org`).
+  * `extract_host_features(url)` computes **9 host-only features** (`host_length`, `dot_count`, `hyphen_count`, `digit_count`, `digit_ratio`, `special_char_count`, `has_ip`, `has_punycode`, `tld_length`). Raw-URL traits (`uses_https`, `path_length`, `query_param_chars`, `subdomain_count`, `suspicious_keyword_count`, `has_at`, `is_shortener`) stay in `explain(url)` warnings only.
+* **3d (`deduplicate_by_host` in `src/data.py` → `data/features_exp_b.csv`):**
+  * **Before dedupe:** `235,795` rows (`134,850` legitimate, `100,945` phishing).
+  * **Dropped conflicting hosts (appearing as both `0` and `1`):** `58` hosts (`159` rows).
+  * **Removed duplicate-host rows:** `16,600` rows (mostly phishing URLs sharing the same domain across different paths), preventing the same domain from appearing in both train and test.
+  * **After dedupe:** `219,036` rows (`134,792` legitimate, `84,244` phishing).
+* **3f (Single-feature leakage check via depth-1 `DecisionTreeClassifier` in `results/exp_b_leakage_check.csv`):**
+  * `0` features flagged (`>= 0.90` threshold). Highest single-feature accuracy was `dot_count` (`0.7488`, F1 `0.6415`), followed by `digit_ratio` / `digit_count` (`0.7436`), `host_length` (`0.7370`), `special_char_count` (`0.7358`).
+* **3e (5-seed training on 50k stratified sample, `models/exp_b/`):**
+  * **Naive Bayes:** Accuracy `0.7466 ± 0.0026`, Precision `0.9388 ± 0.0042`, Recall `0.3650 ± 0.0068`, F1 `0.5256 ± 0.0072`
+  * **kNN (Best by Recall):** Accuracy `0.7963 ± 0.0103`, Precision `0.7967 ± 0.0364`, Recall `0.6342 ± 0.0182`, F1 `0.7055 ± 0.0083` (`Predict 3.0772s`)
+  * **MLP:** Accuracy `0.8214 ± 0.0026`, Precision `0.9061 ± 0.0117`, Recall `0.5980 ± 0.0162`, F1 `0.7203 ± 0.0082` (`Predict 0.0062s`)
+  * **Key observation:** Stripping PhiUSIIL's `www.`/`https://`/`path` shortcuts dropped PhiUSIIL accuracy from `99.8%` to `75–82%`, proving most of A's score came from collection artifacts.
+
+### Steps 4 & 5: Held-Out Realistic Test Set & A vs. B Comparison (`data/realistic_test_urls.csv`, `src/compare_experiments.py`)
+* **Dataset (`45` URLs, plain text only, never fetched):** `25` diverse legitimate URLs (with/without `www.`, paths, queries, subdomains, `http://` & `https://`, and Pakistani sites like `hec.gov.pk`, `nadra.gov.pk`, `www.dawn.com/news`, `lums.edu.pk/admissions`) + `20` real phishing-feed URLs (`brt-rz*.eu.cc`, `allegrolokalnie.*.lat/.cfd`, `pitsm.eu.cc`, `monespacevideos.com`).
+* **Realistic Set Results (`results/comparison_realistic.csv` & `results/comparison_realistic_confusion_matrices.png`):**
+  * **Exp A — Naive Bayes:** Acc `0.6889`, Prec `0.5882`, Rec `1.0000`, F1 `0.7407` (`11 TN, 14 FP, 0 FN, 20 TP`).
+  * **Exp A — kNN & MLP:** Acc `0.5333`, Prec `0.4878`, Rec `1.0000`, F1 `0.6557` (`4 TN, 21 FP, 0 FN, 20 TP`) — falsely flagged `21/25` real legitimate URLs (`google.com`, `github.com`, `hec.gov.pk`, `www.dawn.com/news`, etc.)!
+  * **Exp B — Naive Bayes:** Acc `0.6222`, Prec `1.0000`, Rec `0.1500`, F1 `0.2609` (`25 TN, 0 FP, 17 FN, 3 TP`) — **0 false positives** on legitimate sites!
+  * **Exp B — kNN & MLP:** Acc `0.5111`, Prec `0.3750`, Rec `0.1500`, F1 `0.2143` (`20 TN, 5 FP, 17 FN, 3 TP`) — fixed `google.com`, `github.com`, `hec.gov.pk`, `www.dawn.com/news`, etc. (the 5 remaining FPs were subdomain hosts like `mail.google.com` and `scholar.google.com`).
+* **Honest limitation discovered (`results/comparison_realistic_misclassified.csv`):** Experiment B caught the 3 `allegrolokalnie.*.lat/.cfd` domains with long digits/subdomains, but missed the 17 short/word-like phishing domains (`brt-rz*.eu.cc`, `pitsm.eu.cc`, `monespacevideos.com`) because clean-looking typosquatting domains cannot be separated by domain-text statistics alone without domain age (WHOIS), blocklists, or page inspection.

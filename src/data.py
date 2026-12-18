@@ -75,6 +75,16 @@ def load_realistic_test_urls(filepath=DEFAULT_REALISTIC_TEST_PATH):
         ]
 
     df = pd.read_csv(io.StringIO("".join(kept_lines)))
+
+    # If a user pasted bare URLs below the phishing header without ",1,note",
+    # raise a clear error instead of silently dropping them.
+    missing_labels = df[df["label"].isna()]["url"].dropna().tolist()
+    if missing_labels:
+        raise ValueError(
+            "Some rows in realistic_test_urls.csv are missing ',label': "
+            + ", ".join(str(u) for u in missing_labels[:3])
+        )
+
     df = df.dropna(subset=["url", "label"]).copy()
 
     df["url"] = df["url"].astype(str).str.strip()

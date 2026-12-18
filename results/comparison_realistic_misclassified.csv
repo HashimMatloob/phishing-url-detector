@@ -1,0 +1,118 @@
+experiment,model,url,actual_label,predicted_label,phishing_prob,note
+Exp A (Raw URL),Naive Bayes,https://en.wikipedia.org/wiki/Phishing,0,1,1.0,subdomain plus path
+Exp A (Raw URL),Naive Bayes,https://github.com/scikit-learn/scikit-learn,0,1,1.0,no www plus deep path
+Exp A (Raw URL),Naive Bayes,https://docs.python.org/3/library/urllib.parse.html,0,1,1.0,subdomain plus dots and digit in path
+Exp A (Raw URL),Naive Bayes,https://stackoverflow.com/questions,0,1,1.0,no www plus path
+Exp A (Raw URL),Naive Bayes,https://www.bbc.com/news,0,1,1.0,www plus path
+Exp A (Raw URL),Naive Bayes,https://www.amazon.com/gp/bestsellers,0,1,1.0,www plus path
+Exp A (Raw URL),Naive Bayes,https://www.youtube.com/watch?v=dQw4w9WgXcQ,0,1,1.0,www plus query parameter
+Exp A (Raw URL),Naive Bayes,https://www.coursera.org/browse,0,1,1.0,www plus path
+Exp A (Raw URL),Naive Bayes,http://info.cern.ch,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),Naive Bayes,http://neverssl.com,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),Naive Bayes,http://example.org/about,0,1,1.0,legitimate http site with path
+Exp A (Raw URL),Naive Bayes,https://www.hec.gov.pk/english/services/,0,1,1.0,Pakistani gov site with www and path
+Exp A (Raw URL),Naive Bayes,https://www.dawn.com/news,0,1,1.0,Pakistani news with www and path
+Exp A (Raw URL),Naive Bayes,https://lums.edu.pk/admissions,0,1,1.0,Pakistani university no www with path
+Exp A (Raw URL),kNN,https://google.com,0,1,1.0,global search no www
+Exp A (Raw URL),kNN,https://en.wikipedia.org/wiki/Phishing,0,1,1.0,subdomain plus path
+Exp A (Raw URL),kNN,https://github.com,0,1,1.0,developer platform no www
+Exp A (Raw URL),kNN,https://github.com/scikit-learn/scikit-learn,0,1,1.0,no www plus deep path
+Exp A (Raw URL),kNN,https://docs.python.org/3/library/urllib.parse.html,0,1,1.0,subdomain plus dots and digit in path
+Exp A (Raw URL),kNN,https://stackoverflow.com/questions,0,1,1.0,no www plus path
+Exp A (Raw URL),kNN,https://mail.google.com,0,1,1.0,subdomain no path
+Exp A (Raw URL),kNN,https://scholar.google.com,0,1,1.0,subdomain no path
+Exp A (Raw URL),kNN,https://news.ycombinator.com,0,1,1.0,subdomain no path
+Exp A (Raw URL),kNN,https://www.bbc.com/news,0,1,1.0,www plus path
+Exp A (Raw URL),kNN,https://www.amazon.com/gp/bestsellers,0,1,1.0,www plus path
+Exp A (Raw URL),kNN,https://www.youtube.com/watch?v=dQw4w9WgXcQ,0,1,1.0,www plus query parameter
+Exp A (Raw URL),kNN,https://www.coursera.org/browse,0,1,1.0,www plus path
+Exp A (Raw URL),kNN,http://info.cern.ch,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),kNN,http://neverssl.com,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),kNN,http://example.org/about,0,1,1.0,legitimate http site with path
+Exp A (Raw URL),kNN,https://hec.gov.pk,0,1,1.0,Pakistani gov site no www
+Exp A (Raw URL),kNN,https://www.hec.gov.pk/english/services/,0,1,1.0,Pakistani gov site with www and path
+Exp A (Raw URL),kNN,https://www.dawn.com/news,0,1,1.0,Pakistani news with www and path
+Exp A (Raw URL),kNN,https://nadra.gov.pk,0,1,1.0,Pakistani gov site no www
+Exp A (Raw URL),kNN,https://lums.edu.pk/admissions,0,1,1.0,Pakistani university no www with path
+Exp A (Raw URL),MLP,https://google.com,0,1,0.9977,global search no www
+Exp A (Raw URL),MLP,https://en.wikipedia.org/wiki/Phishing,0,1,1.0,subdomain plus path
+Exp A (Raw URL),MLP,https://github.com,0,1,0.9977,developer platform no www
+Exp A (Raw URL),MLP,https://github.com/scikit-learn/scikit-learn,0,1,1.0,no www plus deep path
+Exp A (Raw URL),MLP,https://docs.python.org/3/library/urllib.parse.html,0,1,1.0,subdomain plus dots and digit in path
+Exp A (Raw URL),MLP,https://stackoverflow.com/questions,0,1,1.0,no www plus path
+Exp A (Raw URL),MLP,https://mail.google.com,0,1,0.9827,subdomain no path
+Exp A (Raw URL),MLP,https://scholar.google.com,0,1,0.985,subdomain no path
+Exp A (Raw URL),MLP,https://news.ycombinator.com,0,1,0.9865,subdomain no path
+Exp A (Raw URL),MLP,https://www.bbc.com/news,0,1,0.9741,www plus path
+Exp A (Raw URL),MLP,https://www.amazon.com/gp/bestsellers,0,1,1.0,www plus path
+Exp A (Raw URL),MLP,https://www.youtube.com/watch?v=dQw4w9WgXcQ,0,1,1.0,www plus query parameter
+Exp A (Raw URL),MLP,https://www.coursera.org/browse,0,1,0.9978,www plus path
+Exp A (Raw URL),MLP,http://info.cern.ch,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),MLP,http://neverssl.com,0,1,1.0,legitimate http site no www
+Exp A (Raw URL),MLP,http://example.org/about,0,1,1.0,legitimate http site with path
+Exp A (Raw URL),MLP,https://hec.gov.pk,0,1,0.9781,Pakistani gov site no www
+Exp A (Raw URL),MLP,https://www.hec.gov.pk/english/services/,0,1,1.0,Pakistani gov site with www and path
+Exp A (Raw URL),MLP,https://www.dawn.com/news,0,1,0.9755,Pakistani news with www and path
+Exp A (Raw URL),MLP,https://nadra.gov.pk,0,1,0.98,Pakistani gov site no www
+Exp A (Raw URL),MLP,https://lums.edu.pk/admissions,0,1,1.0,Pakistani university no www with path
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzx.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzz.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzv.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzu.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzt.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzr.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzo.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzi.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rze.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rzc.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://www.brt-rza.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://pitsm.eu.cc/consegna/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://monespacevideos.com/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://monespacevideos.com/api,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://monespacevideos.com/captcha,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://monespacesvideos.com/,1,0,0.0,phishing_feed
+Exp B (Host-Only),Naive Bayes,https://monespacesvideos.com/api,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://en.wikipedia.org/wiki/Phishing,0,1,0.6,subdomain plus path
+Exp B (Host-Only),kNN,https://docs.python.org/3/library/urllib.parse.html,0,1,0.6,subdomain plus dots and digit in path
+Exp B (Host-Only),kNN,https://mail.google.com,0,1,0.6,subdomain no path
+Exp B (Host-Only),kNN,https://scholar.google.com,0,1,1.0,subdomain no path
+Exp B (Host-Only),kNN,https://news.ycombinator.com,0,1,0.8,subdomain no path
+Exp B (Host-Only),kNN,https://www.brt-rzx.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzz.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzv.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzu.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzt.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzr.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzo.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzi.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rze.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rzc.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://www.brt-rza.eu.cc/it/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://pitsm.eu.cc/consegna/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://monespacevideos.com/,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://monespacevideos.com/api,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://monespacevideos.com/captcha,1,0,0.0,phishing_feed
+Exp B (Host-Only),kNN,https://monespacesvideos.com/,1,0,0.2,phishing_feed
+Exp B (Host-Only),kNN,https://monespacesvideos.com/api,1,0,0.2,phishing_feed
+Exp B (Host-Only),MLP,https://en.wikipedia.org/wiki/Phishing,0,1,0.6941,subdomain plus path
+Exp B (Host-Only),MLP,https://docs.python.org/3/library/urllib.parse.html,0,1,0.6192,subdomain plus dots and digit in path
+Exp B (Host-Only),MLP,https://mail.google.com,0,1,0.6192,subdomain no path
+Exp B (Host-Only),MLP,https://scholar.google.com,0,1,0.8248,subdomain no path
+Exp B (Host-Only),MLP,https://news.ycombinator.com,0,1,0.8802,subdomain no path
+Exp B (Host-Only),MLP,https://www.brt-rzx.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzz.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzv.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzu.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzt.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzr.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzo.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzi.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rze.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rzc.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://www.brt-rza.eu.cc/it/,1,0,0.1603,phishing_feed
+Exp B (Host-Only),MLP,https://pitsm.eu.cc/consegna/,1,0,0.0915,phishing_feed
+Exp B (Host-Only),MLP,https://monespacevideos.com/,1,0,0.1609,phishing_feed
+Exp B (Host-Only),MLP,https://monespacevideos.com/api,1,0,0.1609,phishing_feed
+Exp B (Host-Only),MLP,https://monespacevideos.com/captcha,1,0,0.1609,phishing_feed
+Exp B (Host-Only),MLP,https://monespacesvideos.com/,1,0,0.1609,phishing_feed
+Exp B (Host-Only),MLP,https://monespacesvideos.com/api,1,0,0.1609,phishing_feed

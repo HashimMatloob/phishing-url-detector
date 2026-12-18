@@ -1,0 +1,7 @@
+Experiment,Model,Accuracy,Precision,Recall,F1
+Exp A (Raw URL),Naive Bayes,0.6889,0.5882,1.0,0.7407
+Exp A (Raw URL),kNN,0.5333,0.4878,1.0,0.6557
+Exp A (Raw URL),MLP,0.5333,0.4878,1.0,0.6557
+Exp B (Host-Only),Naive Bayes,0.6222,1.0,0.15,0.2609
+Exp B (Host-Only),kNN,0.5111,0.375,0.15,0.2143
+Exp B (Host-Only),MLP,0.5111,0.375,0.15,0.2143
