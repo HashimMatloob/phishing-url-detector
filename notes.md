@@ -392,3 +392,105 @@ print('@' in url)
 
 ### Phase 4 Checkpoint: Passed
 * All 3 models trained, scaled cleanly without leakage, and compared across 4 metrics + confusion matrices + timing.
+
+---
+
+## Phase 5: Proper Evaluation (`src/evaluate.py`, `src/plots.py`, & `models/`)
+
+**Goal:** Repeat training/testing across 5 random seeds (`0..4`), compute `mean ± std`, generate report charts, analyze feature importance, pick the best model, and persist all artifacts with `joblib`.
+
+### Workflow
+1. Create `Evaluator` in `src/evaluate.py` using `ModelTrainer`.
+2. Loop over 5 seeds (`0, 1, 2, 3, 4`): each seed creates a fresh stratified 80/20 split, fits a fresh `StandardScaler` on train only, and trains/evaluates all 3 models.
+3. Compute sample mean (`np.mean`) and sample std (`np.std(..., ddof=1)`) across the 5 runs and save CSV tables in `plots/`.
+4. Select the best model by highest mean Recall (breaking ties with F1) and run `permutation_importance` on the test split.
+5. Generate 3 report-ready Matplotlib charts in `plots/` (`phase5_model_comparison.png`, `phase5_confusion_matrices.png`, `phase5_feature_importance.png`).
+6. Save `scaler.joblib`, `naive_bayes.joblib`, `knn.joblib`, `mlp.joblib`, `feature_names.joblib`, `best_model_name.joblib`, and `class_feature_means.joblib` into `models/`, and verify reloading produces identical predictions.
+
+### Line-by-Line Explanation (`src/evaluate.py` & `src/plots.py`)
+
+* **`Evaluator.run_five_seeds(self, X, y)`**
+  * Loops `for seed in self.seeds:` calling `self.trainer.train_and_evaluate_once(X, y, random_state=seed)` so each run tests a different random 80/20 split and MLP weight initialization.
+  * Collects all 15 run rows (`3 models × 5 seeds`) into `per_run_df` (`plots/phase5_per_run_results.csv`).
+  * Aggregates per model using `np.mean(sub[m])` and `np.std(sub[m], ddof=1)` (`ddof=1` gives sample standard deviation across the 5 runs).
+* **`Evaluator.compute_feature_importance(self, model, X_test_s, y_test)`**
+  * Calls `sklearn.inspection.permutation_importance(..., scoring="f1", n_repeats=5, random_state=42)`.
+  * How permutation importance works: it shuffles one feature column at a time on the test set and measures how much the F1 score drops. Larger F1 drop = more important feature.
+* **`Evaluator.save_artifacts(...)`**
+  * Computes `class_means_df = full_df.groupby("is_phishing")[feature_names].mean()` so the web app can plot class averages without loading the 54 MB CSV.
+  * Uses `joblib.dump(...)` to serialize the scaler, all 3 models, feature order, best model name, and class means into `models/`.
+* **Reload Verification:**
+  * Loads `scaler.joblib` and `mlp.joblib` back from disk and runs `assert np.allclose(orig_preds, reload_preds)` to guarantee saved models produce exact identical probabilities.
+* **Plotting Helpers in `src/plots.py`:**
+  * `plot_model_comparison`: Grouped bar chart with `yerr=stds` error bars and bar-top labels.
+  * `plot_confusion_matrices`: 1×3 side-by-side heatmaps (`imshow`) with `TN, FP, FN, TP` counts annotated inside each cell.
+  * `plot_feature_importance`: Horizontal bar chart (`barh`) sorted from most to least important feature.
+  * `plot_url_vs_class_averages`: Grouped bar chart comparing the pasted URL's features (`url_length`, `dot_count`, `domain_hyphens`, `digit_count`, `subdomain_count`, `path_length`, `special_char_count`) against the average legitimate and average phishing URL.
+
+### What We Observed (Phase 5 Run, Seeds 0..4)
+* **5-Run Table (`mean ± std`):**
+  * **Naive Bayes:** Accuracy `0.9919 ± 0.0011` | Precision `0.9955 ± 0.0010` | Recall `0.9856 ± 0.0018` | F1 `0.9905 ± 0.0013` | Train `0.030 ± 0.007s` | Predict `0.0035 ± 0.0014s`
+  * **kNN:** Accuracy `0.9974 ± 0.0004` | Precision `0.9992 ± 0.0004` | Recall `0.9946 ± 0.0007` | F1 `0.9969 ± 0.0004` | Train `0.147 ± 0.047s` | Predict **`9.5403 ± 3.1328s`**
+  * **MLP:** Accuracy **`0.9977 ± 0.0002`** | Precision **`0.9995 ± 0.0002`** | Recall **`0.9952 ± 0.0007`** | F1 **`0.9974 ± 0.0003`** | Train `6.149 ± 2.114s` | Predict **`0.0094 ± 0.0024s`**
+* **Why MLP was chosen as best model:** Highest Recall (`0.9952`), highest F1 (`0.9974`), lowest variance across splits (`±0.0002` accuracy), ~1,000× faster prediction than kNN (`0.0094s` vs `9.5403s`), and tiny saved model size (`81 KB` vs kNN's `9.7 MB`, because kNN stores all 40,000 training samples inside the `.joblib` file!).
+* **Top Permutation Feature Importances (MLP, F1 drop):**
+  1. `uses_https`: `0.2832`
+  2. `subdomain_count`: `0.1725`
+  3. `dot_count`: `0.1311`
+  4. `special_char_count`: `0.1216`
+  5. `path_length`: `0.0640`
+  6. `digit_count`: `0.0481`
+  7. `url_length`: `0.0294`
+  *(Note how `uses_https` and `path_length` rank high—confirming our Phase 3 finding about PhiUSIIL's dataset distribution!)*
+
+### Phase 5 Checkpoint: Passed
+* `plots/phase5_results.csv`, 3 evaluation chart images, and all 7 `.joblib` files in `models/` exist and pass reload verification.
+
+---
+
+## Phase 6: The Streamlit Web App (`app.py`)
+
+**Goal:** Build a single-page interactive Streamlit web app that accepts a pasted URL, handles bad input gracefully, displays the verdict + probability, lists plain-language warning signs, renders the Matplotlib comparison chart, and compares all 3 models side by side.
+
+### Workflow
+1. Cache model loading with `@st.cache_resource` so `models/*.joblib` are loaded once instead of on every Streamlit rerun.
+2. Validate user input (`validate_url`) before extracting features so empty inputs, spaces, or missing schemes return friendly warnings instead of crashes.
+3. Add two demo buttons (`Try Safe Example` and `Try Phishing Example`) wired via `st.session_state` so demos run smoothly in one click.
+4. Pass the cleaned URL through the **exact same** `URLFeatureExtractor`, `feature_names` column order, and saved `StandardScaler` used during training.
+5. Display the primary verdict (`MLP`), plain-language warnings (`extractor.explain()`), 14-feature table, Matplotlib chart (`st.pyplot`), and 3-model side-by-side comparison (`st.columns(3)`).
+
+### Line-by-Line Explanation (`app.py`)
+
+* **`@st.cache_resource` on `load_artifacts(models_dir=Path("models"))`**
+  * Streamlit re-executes the entire script from top to bottom on every button click or text change. `@st.cache_resource` keeps the loaded scaler, 3 models, feature order, and class means in memory across reruns so predictions stay instant.
+* **`validate_url(raw_url)`**
+  * Strips whitespace (`(raw_url or "").strip()`).
+  * Rejects empty strings, any internal whitespace (`any(ch.isspace() ...)`), missing `http://` or `https://`, or missing/invalid hostnames (`"." not in host`), returning `(clean_url, error_message)`.
+* **`st.session_state["url_input"]` and `st.session_state["run_check"]`**
+  * Stores the active URL text and whether a check has been triggered across Streamlit reruns, allowing the two example buttons (`Try Safe Example` / `Try Phishing Example`) to populate the input box and immediately display results.
+* **Prediction pipeline inside `main()`:**
+  * `features = extractor.extract(clean_url)` extracts the 14 numbers.
+  * `row_df = pd.DataFrame([features], columns=feature_names)` locks in the exact training column order.
+  * `row_scaled = scaler.transform(row_df)` applies the **training** scaler (never `fit_transform` on live input!).
+  * Loops over `Naive Bayes`, `kNN`, and `MLP` calling `.predict(row_scaled)` and `.predict_proba(row_scaled)[0][1]`.
+* **UI Outputs:**
+  * `st.error` / `st.success` for the primary verdict + `st.caption` disclaimer that URL-text analysis does not guarantee website safety.
+  * `st.markdown` bullet list for `extractor.explain(clean_url)` + `st.dataframe(..., width="stretch")` for the 14 extracted features.
+  * `st.pyplot(fig)` + `plt.close(fig)` for `plot_url_vs_class_averages(features, class_means)`.
+  * `st.columns(len(models))` + `st.metric(...)` for the 3-model side-by-side comparison.
+
+### What We Tested (`streamlit.testing.v1.AppTest`)
+* **Safe example (`https://www.google.com`):**
+  * Verdict: `Looks safe — 99.8% confidence safe (0.2% phishing probability; primary model: MLP)`
+  * Side-by-side: Naive Bayes `0.0%`, kNN `0.0%`, MLP `0.2%`.
+* **Phishing example (`http://secure-login.paypal.verify-account.xyz/update?id=48291`):**
+  * Verdict: `Phishing — 100.0% phishing probability (primary model: MLP)`
+  * Side-by-side: Naive Bayes `100.0%`, kNN `100.0%`, MLP `100.0%`.
+* **Bad inputs tested (zero crashes):**
+  * `""` → `"Please paste a URL before clicking Check."`
+  * `"https://bad url.com"` → `"URLs cannot contain spaces. Please remove spaces and try again."`
+  * `"google.com/login"` → `"Please include http:// or https:// at the start of the URL (for example: https://www.google.com)."`
+* **Interesting model nuance observed earlier:** On `https://www.southbankmosaics.com`, MLP (`1.0%`) and kNN (`0.0%`) said `Looks safe`, while Naive Bayes predicted `100.0%` phishing because its feature-independence and Gaussian variance assumptions amplify small deviations on zero-variance features.
+
+### Phase 6 Checkpoint: Passed
+* `app.py` runs cleanly end-to-end from saved `models/` artifacts with zero deprecation warnings or exceptions.
