@@ -1,0 +1,15 @@
+feature,legit_mean,legit_min,legit_max,phish_mean,phish_min,phish_max
+url_length,27.2286,16.0,58.0,46.2388,14.0,6097.0
+dot_count,2.1617,2.0,5.0,2.3847,1.0,99.0
+has_at,0.0,0.0,0.0,0.0149,0.0,1.0
+domain_hyphens,0.0832,0.0,6.0,0.5475,0.0,26.0
+uses_https,1.0,1.0,1.0,0.4874,0.0,1.0
+digit_count,0.0506,0.0,8.0,4.3383,0.0,2011.0
+has_ip,0.0,0.0,0.0,0.006,0.0,1.0
+subdomain_count,0.1617,0.0,3.0,0.7432,0.0,10.0
+suspicious_keyword_count,0.0031,0.0,1.0,0.0699,0.0,4.0
+has_punycode,0.0,0.0,0.0,0.0015,0.0,1.0
+path_length,0.0,0.0,0.0,8.7253,0.0,4248.0
+query_param_chars,0.0,0.0,0.0,0.2174,0.0,101.0
+is_shortener,0.0,0.0,0.0,0.0054,0.0,1.0
+special_char_count,5.2449,5.0,11.0,7.6512,4.0,775.0

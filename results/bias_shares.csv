@@ -1,0 +1,3 @@
+,has_www,has_path,uses_https,has_non_www_subdomain
+Legitimate (0),100.0,0.0,100.0,14.82
+Phishing (1),41.35,59.86,48.74,56.74
