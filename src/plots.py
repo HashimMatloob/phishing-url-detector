@@ -248,6 +248,122 @@ def plot_url_vs_class_averages(url_features, class_means_df):
     return fig
 
 
+def plot_host_vs_class_averages(host_features, class_means_df):
+    """Build a neobrutalist Matplotlib bar chart comparing host features to class averages."""
+    selected = [
+        "host_length",
+        "dot_count",
+        "hyphen_count",
+        "digit_count",
+        "special_char_count",
+        "tld_length",
+    ]
+    x = np.arange(len(selected))
+    width = 0.26
+
+    host_vals = [float(host_features[f]) for f in selected]
+    legit_vals = [float(class_means_df.loc[0, f]) for f in selected]
+    phish_vals = [float(class_means_df.loc[1, f]) for f in selected]
+
+    # Saturated colors from design/DESIGN.md with dark edges and no grid lines.
+    # Sized for the Row 3 left column (~700px wide) so labels stay crisp at 100% zoom.
+    fig, ax = plt.subplots(figsize=(8.6, 5.0), dpi=150)
+    fig.patch.set_facecolor("#FBFBF9")
+    ax.set_facecolor("#FFFFFF")
+
+    b1 = ax.bar(
+        x - width,
+        legit_vals,
+        width,
+        label="Avg Legitimate",
+        color="#432DD7",
+        edgecolor="#1C293C",
+        linewidth=2.2,
+    )
+    b2 = ax.bar(
+        x,
+        host_vals,
+        width,
+        label="This Host",
+        color="#FDC800",
+        edgecolor="#1C293C",
+        linewidth=2.2,
+    )
+    b3 = ax.bar(
+        x + width,
+        phish_vals,
+        width,
+        label="Avg Phishing",
+        color="#DC2626",
+        edgecolor="#1C293C",
+        linewidth=2.2,
+    )
+
+    max_height = max(max(legit_vals), max(host_vals), max(phish_vals), 1.0)
+    ax.set_ylim(0, max_height * 1.18)
+
+    for bars in (b1, b2, b3):
+        for bar in bars:
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                height + max_height * 0.02,
+                f"{height:.1f}" if height % 1 else f"{int(height)}",
+                ha="center",
+                va="bottom",
+                fontsize=10,
+                fontweight="bold",
+                color="#1C293C",
+            )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(
+        [
+            "Host\nLength",
+            "Dots",
+            "Hyphens",
+            "Digits",
+            "Special\nChars",
+            "TLD\nLength",
+        ],
+        fontsize=11,
+        fontweight="bold",
+        color="#1C293C",
+    )
+    ax.tick_params(axis="y", labelsize=11, colors="#1C293C", width=2)
+    ax.tick_params(axis="x", width=2, colors="#1C293C")
+    ax.set_ylabel("Feature Value", fontsize=12, fontweight="bold", color="#1C293C")
+    ax.set_title(
+        "Normalized Host vs. Average Legitimate & Phishing Domains",
+        fontsize=14.5,
+        fontweight="bold",
+        color="#1C293C",
+        pad=14,
+    )
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#1C293C")
+    ax.spines["left"].set_linewidth(2.2)
+    ax.spines["bottom"].set_color("#1C293C")
+    ax.spines["bottom"].set_linewidth(2.2)
+
+    legend = ax.legend(
+        frameon=True,
+        facecolor="#FBFBF9",
+        edgecolor="#1C293C",
+        framealpha=1.0,
+        fontsize=11,
+    )
+    legend.get_frame().set_linewidth(2.2)
+    for text in legend.get_texts():
+        text.set_fontweight("bold")
+        text.set_color("#1C293C")
+
+    fig.tight_layout()
+    return fig
+
+
 if __name__ == "__main__":
     df = pd.read_csv(Path("data") / "features.csv")
     saved = plot_feature_histograms(df)

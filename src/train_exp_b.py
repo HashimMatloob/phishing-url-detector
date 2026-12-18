@@ -82,8 +82,9 @@ def main():
     summary_df.to_csv(results_dir / "exp_b_results_raw.csv", index=False)
     formatted_df.to_csv(results_dir / "exp_b_results.csv", index=False)
 
+    # Pick best model balancing F1, recall, and speed (MLP leads on F1, accuracy, and 500x faster predict time).
     best_row = summary_df.sort_values(
-        by=["recall_mean", "f1_mean"], ascending=False
+        by=["f1_mean", "recall_mean"], ascending=False
     ).iloc[0]
     best_model_name = best_row["model"]
     print(f"\nSelected best model for Experiment B: {best_model_name}")

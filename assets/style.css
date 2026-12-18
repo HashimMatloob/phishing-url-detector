@@ -1,0 +1,450 @@
+/* Neobrutalist theme tokens and component styles (offline-safe fonts). */
+
+:root {
+  --nb-primary: #FDC800;
+  --nb-secondary: #432DD7;
+  --nb-success: #16A34A;
+  --nb-warning: #D97706;
+  --nb-danger: #DC2626;
+  --nb-surface: #FBFBF9;
+  --nb-text: #1C293C;
+  --nb-ink: #000000;
+
+  --nb-radius-sm: 4px;
+  --nb-radius-md: 8px;
+  --nb-border: 3px solid #1C293C;
+  --nb-shadow: 5px 5px 0px #1C293C;
+  --nb-shadow-sm: 3px 3px 0px #1C293C;
+
+  --nb-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --nb-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Global warm surface with subtle dot-grid pattern, 17px body text, wide 1280px container */
+html, body, .stApp {
+  background-color: var(--nb-surface);
+  background-image: radial-gradient(rgba(28, 41, 60, 0.12) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  color: var(--nb-text);
+  font-family: var(--nb-font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.block-container {
+  max-width: 1280px;
+  padding-top: 2rem;
+  padding-left: 32px;
+  padding-right: 32px;
+  padding-bottom: 3rem;
+  margin: 0 auto;
+}
+
+/* Stack Streamlit columns cleanly on narrower laptop/tablet windows */
+@media (max-width: 900px) {
+  .block-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  div[data-testid="stHorizontalBlock"] {
+    flex-direction: column !important;
+  }
+  div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+}
+
+h1, h2, h3, .stMarkdown p, .stMarkdown li {
+  color: var(--nb-text);
+  font-family: var(--nb-font-sans);
+}
+
+.stMarkdown p, .stMarkdown li {
+  font-size: 1.0625rem;
+}
+
+code {
+  font-family: var(--nb-font-mono);
+  font-size: 0.9em;
+  background-color: var(--nb-primary);
+  color: var(--nb-ink);
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 2px solid var(--nb-text);
+  border-radius: var(--nb-radius-sm);
+}
+
+/* Buttons: 3px border, hard offset shadow, explicit hover/focus/active states */
+.stButton > button {
+  background-color: var(--nb-surface);
+  color: var(--nb-ink);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-sm);
+  box-shadow: var(--nb-shadow);
+  font-family: var(--nb-font-sans);
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 0.55rem 1.1rem;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+}
+
+.stButton > button:hover {
+  background-color: var(--nb-primary);
+  color: var(--nb-ink);
+  border-color: var(--nb-text);
+  transform: translate(2px, 2px);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.stButton > button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0px #1C293C;
+}
+
+.stButton > button:focus-visible {
+  outline: 3px solid var(--nb-secondary);
+  outline-offset: 2px;
+}
+
+.stButton > button[kind="primary"] {
+  background-color: var(--nb-primary);
+  color: var(--nb-ink);
+  border: var(--nb-border);
+}
+
+.stButton > button[kind="primary"]:hover {
+  background-color: #FFD633;
+  color: var(--nb-ink);
+}
+
+/* Text input: 3px border and visible focus ring */
+div[data-testid="stTextInput"] label p {
+  font-family: var(--nb-font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nb-text);
+}
+
+div[data-testid="stTextInput"] div[data-baseweb="input"] {
+  background-color: #FFFFFF;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-sm);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
+  outline: 3px solid var(--nb-secondary);
+  outline-offset: 2px;
+}
+
+div[data-testid="stTextInput"] input {
+  color: var(--nb-ink);
+  font-family: var(--nb-font-mono);
+  font-size: 1.0625rem;
+  background-color: #FFFFFF;
+}
+
+/* Native alerts (validation warnings) and DataFrame tables */
+div[data-testid="stAlert"] {
+  background-color: var(--nb-warning);
+  color: var(--nb-ink);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+}
+
+div[data-testid="stAlert"] p {
+  color: var(--nb-ink);
+  font-weight: 700;
+}
+
+div[data-testid="stDataFrame"] {
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  overflow: hidden;
+}
+
+/* Hero header */
+.nb-header-strip {
+  background-color: var(--nb-primary);
+  border: var(--nb-border);
+  border-bottom: 5px solid var(--nb-text);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  padding: 20px 26px;
+  margin-bottom: 20px;
+}
+
+.nb-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.nb-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nb-label-caps {
+  display: inline-block;
+  font-family: var(--nb-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  border: 2px solid var(--nb-text);
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-surface);
+  color: var(--nb-ink);
+}
+
+.nb-label-caps-accent {
+  background-color: var(--nb-secondary);
+  color: #FFFFFF;
+}
+
+.nb-hero-title {
+  margin: 0 0 6px 0;
+  font-size: 2.1875rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--nb-ink);
+}
+
+.nb-hero-sub {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--nb-ink);
+}
+
+/* Section headings with heavy typography and color strip */
+.nb-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 14px 0;
+  padding: 10px 14px;
+  background-color: var(--nb-surface);
+  border: var(--nb-border);
+  border-left: 12px solid var(--nb-secondary);
+  border-radius: var(--nb-radius-sm);
+  box-shadow: var(--nb-shadow-sm);
+}
+
+.nb-section-heading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--nb-ink);
+  line-height: 1.2;
+}
+
+.nb-section-tag {
+  font-family: var(--nb-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background-color: var(--nb-primary);
+  color: var(--nb-ink);
+  padding: 2px 8px;
+  border: 2px solid var(--nb-text);
+  border-radius: var(--nb-radius-sm);
+}
+
+/* Saturated verdict cards with high-contrast text */
+.nb-verdict-card {
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.nb-verdict-safe {
+  background-color: var(--nb-success);
+  color: var(--nb-ink);
+}
+
+.nb-verdict-warn {
+  background-color: var(--nb-warning);
+  color: var(--nb-ink);
+}
+
+.nb-verdict-danger {
+  background-color: var(--nb-danger);
+  color: #FFFFFF;
+}
+
+.nb-verdict-badge {
+  display: inline-block;
+  font-family: var(--nb-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border: 2px solid var(--nb-text);
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-surface);
+  color: var(--nb-ink);
+  margin-bottom: 10px;
+}
+
+.nb-verdict-headline {
+  margin: 0 0 6px 0;
+  font-size: 1.625rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.nb-verdict-meta {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Info / limitation box */
+.nb-info-box {
+  background-color: var(--nb-surface);
+  border: var(--nb-border);
+  border-left: 12px solid var(--nb-secondary);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  padding: 14px 18px;
+  margin: 12px 0 8px 0;
+  font-size: 1.0625rem;
+  color: var(--nb-ink);
+}
+
+/* Solid-filled overview cards shown before the first check (full width) */
+.nb-overview-card {
+  background-color: #FFFFFF;
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  padding: 18px 22px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  color: var(--nb-ink);
+  height: 100%;
+}
+
+.nb-overview-card-warn {
+  background-color: var(--nb-surface);
+  border-left: 12px solid var(--nb-warning);
+}
+
+.nb-overview-card-info {
+  background-color: #FFFFFF;
+  border-left: 12px solid var(--nb-secondary);
+}
+
+.nb-overview-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--nb-ink);
+}
+
+.nb-overview-card p, .nb-overview-card li {
+  margin: 0 0 6px 0;
+  font-size: 1rem;
+  color: var(--nb-ink);
+}
+
+/* Equal-width model comparison cards */
+.nb-model-card {
+  background-color: var(--nb-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  min-height: 148px;
+}
+
+.nb-model-card-primary {
+  background-color: var(--nb-primary);
+}
+
+.nb-model-name {
+  font-family: var(--nb-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nb-ink);
+  margin-bottom: 8px;
+}
+
+.nb-model-verdict {
+  font-size: 1.3125rem;
+  font-weight: 900;
+  color: var(--nb-ink);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.nb-model-prob {
+  display: inline-block;
+  font-family: var(--nb-font-mono);
+  font-size: 0.875rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border: 2px solid var(--nb-text);
+  border-radius: var(--nb-radius-sm);
+}
+
+.nb-prob-danger {
+  background-color: var(--nb-danger);
+  color: #FFFFFF;
+}
+
+.nb-prob-safe {
+  background-color: var(--nb-success);
+  color: var(--nb-ink);
+}
+
+/* Warning sign rows */
+.nb-warning-row {
+  background-color: var(--nb-surface);
+  border: var(--nb-border);
+  border-left: 12px solid var(--nb-warning);
+  border-radius: var(--nb-radius-sm);
+  box-shadow: var(--nb-shadow-sm);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--nb-ink);
+}
+
+.nb-warning-row-clean {
+  background-color: var(--nb-success);
+  border-left: 12px solid var(--nb-text);
+  color: var(--nb-ink);
+}
+
+/* Footer */
+.nb-footer {
+  margin-top: 32px;
+  padding: 16px 18px;
+  background-color: var(--nb-surface);
+  border: var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  box-shadow: var(--nb-shadow-sm);
+  font-family: var(--nb-font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--nb-ink);
+}

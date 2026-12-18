@@ -3,3 +3,4 @@ data/
 __pycache__/
 *.pyc
 Phishing URL Detector Project Guide.pdf
+design/

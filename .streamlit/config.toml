@@ -1,0 +1,11 @@
+# Base Streamlit theme colors matching the Neobrutalism tokens.
+[theme]
+base = "light"
+primaryColor = "#FDC800"
+backgroundColor = "#FBFBF9"
+secondaryBackgroundColor = "#FBFBF9"
+textColor = "#1C293C"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

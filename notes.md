@@ -524,8 +524,8 @@ print('@' in url)
   * `0` features flagged (`>= 0.90` threshold). Highest single-feature accuracy was `dot_count` (`0.7488`, F1 `0.6415`), followed by `digit_ratio` / `digit_count` (`0.7436`), `host_length` (`0.7370`), `special_char_count` (`0.7358`).
 * **3e (5-seed training on 50k stratified sample, `models/exp_b/`):**
   * **Naive Bayes:** Accuracy `0.7466 ± 0.0026`, Precision `0.9388 ± 0.0042`, Recall `0.3650 ± 0.0068`, F1 `0.5256 ± 0.0072`
-  * **kNN (Best by Recall):** Accuracy `0.7963 ± 0.0103`, Precision `0.7967 ± 0.0364`, Recall `0.6342 ± 0.0182`, F1 `0.7055 ± 0.0083` (`Predict 3.0772s`)
-  * **MLP:** Accuracy `0.8214 ± 0.0026`, Precision `0.9061 ± 0.0117`, Recall `0.5980 ± 0.0162`, F1 `0.7203 ± 0.0082` (`Predict 0.0062s`)
+  * **kNN:** Accuracy `0.7963 ± 0.0103`, Precision `0.7967 ± 0.0364`, Recall `0.6342 ± 0.0182`, F1 `0.7055 ± 0.0083` (`Predict 3.0772s`, `9.7 MB`)
+  * **MLP (Primary):** Accuracy `0.8214 ± 0.0026`, Precision `0.9061 ± 0.0117`, Recall `0.5980 ± 0.0162`, F1 `0.7203 ± 0.0082` (`Predict 0.0062s`, `81 KB`) — chosen as primary over kNN because it leads on F1, Accuracy, Precision, ~500× faster live prediction, and 120× smaller file size while staying within 3.6% of kNN's recall.
   * **Key observation:** Stripping PhiUSIIL's `www.`/`https://`/`path` shortcuts dropped PhiUSIIL accuracy from `99.8%` to `75–82%`, proving most of A's score came from collection artifacts.
 
 ### Steps 4 & 5: Held-Out Realistic Test Set & A vs. B Comparison (`data/realistic_test_urls.csv`, `src/compare_experiments.py`)
@@ -536,3 +536,14 @@ print('@' in url)
   * **Exp B — Naive Bayes:** Acc `0.6222`, Prec `1.0000`, Rec `0.1500`, F1 `0.2609` (`25 TN, 0 FP, 17 FN, 3 TP`) — **0 false positives** on legitimate sites!
   * **Exp B — kNN & MLP:** Acc `0.5111`, Prec `0.3750`, Rec `0.1500`, F1 `0.2143` (`20 TN, 5 FP, 17 FN, 3 TP`) — fixed `google.com`, `github.com`, `hec.gov.pk`, `www.dawn.com/news`, etc. (the 5 remaining FPs were subdomain hosts like `mail.google.com` and `scholar.google.com`).
 * **Honest limitation discovered (`results/comparison_realistic_misclassified.csv`):** Experiment B caught the 3 `allegrolokalnie.*.lat/.cfd` domains with long digits/subdomains, but missed the 17 short/word-like phishing domains (`brt-rz*.eu.cc`, `pitsm.eu.cc`, `monespacevideos.com`) because clean-looking typosquatting domains cannot be separated by domain-text statistics alone without domain age (WHOIS), blocklists, or page inspection.
+
+### Steps 6 & 7: Experiment B Web App (`app.py`, `src/plots.py`) & Housekeeping (`README.md`, `requirements.txt`, `tests_quick.py`)
+* **Updated `app.py` & `src/plots.py`:**
+  * Loaded `models/exp_b/` artifacts (`kNN` primary model, `feature_names`, `scaler`, `class_feature_means`) and used `extractor.normalize_host` + `extractor.extract_host_features`.
+  * Removed all `example.com` placeholders; added **Try Safe URL (with path)** (`https://www.dawn.com/news`) and **Try Phishing Example** (`http://secure-login.paypal.verify-account.xyz/update?id=48291`).
+  * Separated the **ML Domain Verdict** (with note that ML checks normalized domain only) from the **Warning Signs** panel (`extractor.explain` checks raw URL for HTTPS, path length, `@`, keywords, subdomains, shorteners).
+  * Added `plot_host_vs_class_averages()` in `src/plots.py` for the Experiment B Matplotlib chart.
+* **Housekeeping:**
+  * Wrote student-friendly [README.md](README.md) with dataset link, bias/experiment comparison tables, setup, and exact run commands.
+  * Generated `requirements.txt` (`45` pinned packages via `pip freeze`).
+  * Added `tests_quick.py` covering `normalize_host`, empty/malformed inputs, `validate_url`, and Experiment B relative-path model loading.
