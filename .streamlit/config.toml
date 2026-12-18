@@ -1,10 +1,10 @@
-# Base Streamlit theme colors matching the Neobrutalism tokens.
+# Base Streamlit theme colors matching framed-tech-dark-border-gradient.
 [theme]
-base = "light"
-primaryColor = "#FDC800"
-backgroundColor = "#FBFBF9"
-secondaryBackgroundColor = "#FBFBF9"
-textColor = "#1C293C"
+base = "dark"
+backgroundColor = "#07080A"
+secondaryBackgroundColor = "#0D1014"
+textColor = "#F0F2F5"
+primaryColor = "#E6EDF3"
 font = "sans serif"
 
 [browser]

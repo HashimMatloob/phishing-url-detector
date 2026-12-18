@@ -249,7 +249,7 @@ def plot_url_vs_class_averages(url_features, class_means_df):
 
 
 def plot_host_vs_class_averages(host_features, class_means_df):
-    """Build a neobrutalist Matplotlib bar chart comparing host features to class averages."""
+    """Build a monochrome dark Matplotlib chart matching framed-tech-dark-border-gradient."""
     selected = [
         "host_length",
         "dot_count",
@@ -259,45 +259,22 @@ def plot_host_vs_class_averages(host_features, class_means_df):
         "tld_length",
     ]
     x = np.arange(len(selected))
-    width = 0.26
+    width = 0.25
 
     host_vals = [float(host_features[f]) for f in selected]
     legit_vals = [float(class_means_df.loc[0, f]) for f in selected]
     phish_vals = [float(class_means_df.loc[1, f]) for f in selected]
 
-    # Saturated colors from design/DESIGN.md with dark edges and no grid lines.
-    # Sized for the Row 3 left column (~700px wide) so labels stay crisp at 100% zoom.
-    fig, ax = plt.subplots(figsize=(8.6, 5.0), dpi=150)
-    fig.patch.set_facecolor("#FBFBF9")
-    ax.set_facecolor("#FFFFFF")
+    fig, ax = plt.subplots(figsize=(8.6, 4.7), dpi=150)
+    fig.patch.set_facecolor("#0D1014")
+    fig.patch.set_edgecolor("#262C36")
+    fig.patch.set_linewidth(1.0)
+    ax.set_facecolor("#0D1014")
+    ax.set_axisbelow(True)
 
-    b1 = ax.bar(
-        x - width,
-        legit_vals,
-        width,
-        label="Avg Legitimate",
-        color="#432DD7",
-        edgecolor="#1C293C",
-        linewidth=2.2,
-    )
-    b2 = ax.bar(
-        x,
-        host_vals,
-        width,
-        label="This Host",
-        color="#FDC800",
-        edgecolor="#1C293C",
-        linewidth=2.2,
-    )
-    b3 = ax.bar(
-        x + width,
-        phish_vals,
-        width,
-        label="Avg Phishing",
-        color="#DC2626",
-        edgecolor="#1C293C",
-        linewidth=2.2,
-    )
+    b1 = ax.bar(x - width, legit_vals, width, label="Avg Legitimate", color="#475569")
+    b2 = ax.bar(x, host_vals, width, label="This Host", color="#F0F2F5")
+    b3 = ax.bar(x + width, phish_vals, width, label="Avg Phishing", color="#F87171")
 
     max_height = max(max(legit_vals), max(host_vals), max(phish_vals), 1.0)
     ax.set_ylim(0, max_height * 1.18)
@@ -311,54 +288,57 @@ def plot_host_vs_class_averages(host_features, class_means_df):
                 f"{height:.1f}" if height % 1 else f"{int(height)}",
                 ha="center",
                 va="bottom",
-                fontsize=10,
-                fontweight="bold",
-                color="#1C293C",
+                fontsize=9,
+                fontfamily="monospace",
+                color="#8A93A0",
             )
 
     ax.set_xticks(x)
     ax.set_xticklabels(
         [
-            "Host\nLength",
-            "Dots",
-            "Hyphens",
-            "Digits",
-            "Special\nChars",
-            "TLD\nLength",
+            "HOST\nLEN",
+            "DOTS",
+            "HYPHENS",
+            "DIGITS",
+            "SPECIAL\nCHARS",
+            "TLD\nLEN",
         ],
-        fontsize=11,
-        fontweight="bold",
-        color="#1C293C",
+        fontsize=9.5,
+        fontfamily="monospace",
+        color="#8A93A0",
     )
-    ax.tick_params(axis="y", labelsize=11, colors="#1C293C", width=2)
-    ax.tick_params(axis="x", width=2, colors="#1C293C")
-    ax.set_ylabel("Feature Value", fontsize=12, fontweight="bold", color="#1C293C")
+    ax.tick_params(axis="y", labelsize=9.5, colors="#8A93A0")
+    ax.tick_params(axis="x", colors="#8A93A0")
+    for tick in ax.get_yticklabels():
+        tick.set_fontfamily("monospace")
+
+    ax.set_ylabel("VALUE", fontsize=9.5, fontfamily="monospace", color="#8A93A0")
     ax.set_title(
-        "Normalized Host vs. Average Legitimate & Phishing Domains",
-        fontsize=14.5,
+        "Normalized Host vs. Class Averages",
+        fontsize=12.5,
         fontweight="bold",
-        color="#1C293C",
-        pad=14,
+        color="#F0F2F5",
+        pad=28,
     )
 
+    ax.grid(axis="y", color="#FFFFFF", alpha=0.06, linestyle="--", linewidth=0.8)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#1C293C")
-    ax.spines["left"].set_linewidth(2.2)
-    ax.spines["bottom"].set_color("#1C293C")
-    ax.spines["bottom"].set_linewidth(2.2)
+    ax.spines["left"].set_color("#262C36")
+    ax.spines["left"].set_linewidth(0.8)
+    ax.spines["bottom"].set_color("#262C36")
+    ax.spines["bottom"].set_linewidth(0.8)
 
     legend = ax.legend(
-        frameon=True,
-        facecolor="#FBFBF9",
-        edgecolor="#1C293C",
-        framealpha=1.0,
-        fontsize=11,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        ncol=3,
+        frameon=False,
+        fontsize=9.5,
     )
-    legend.get_frame().set_linewidth(2.2)
     for text in legend.get_texts():
-        text.set_fontweight("bold")
-        text.set_color("#1C293C")
+        text.set_color("#8A93A0")
+        text.set_fontfamily("monospace")
 
     fig.tight_layout()
     return fig
