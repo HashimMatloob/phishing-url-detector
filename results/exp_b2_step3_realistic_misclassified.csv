@@ -1,0 +1,113 @@
+experiment,model,threshold,actual_label,predicted_label,phishing_prob,url,note
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzx.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzz.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzv.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzu.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzt.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzr.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzo.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzi.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rze.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rzc.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://www.brt-rza.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://pitsm.eu.cc/consegna/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://monespacevideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://monespacevideos.com/api,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://monespacevideos.com/captcha,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://monespacesvideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,1,0,0.0,https://monespacesvideos.com/api,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,0,1,0.6,https://en.wikipedia.org/wiki/Phishing,subdomain plus path
+Baseline (9 feat @ 0.50),kNN,0.5,0,1,0.6,https://docs.python.org/3/library/urllib.parse.html,subdomain plus dots and digit in path
+Baseline (9 feat @ 0.50),kNN,0.5,0,1,0.6,https://mail.google.com,subdomain no path
+Baseline (9 feat @ 0.50),kNN,0.5,0,1,1.0,https://scholar.google.com,subdomain no path
+Baseline (9 feat @ 0.50),kNN,0.5,0,1,0.8,https://news.ycombinator.com,subdomain no path
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzx.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzz.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzv.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzu.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzt.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzr.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzo.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzi.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rze.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rzc.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://www.brt-rza.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://pitsm.eu.cc/consegna/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://monespacevideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://monespacevideos.com/api,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.0,https://monespacevideos.com/captcha,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.2,https://monespacesvideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),kNN,0.5,1,0,0.2,https://monespacesvideos.com/api,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,0,1,0.6941,https://en.wikipedia.org/wiki/Phishing,subdomain plus path
+Baseline (9 feat @ 0.50),MLP,0.5,0,1,0.6192,https://docs.python.org/3/library/urllib.parse.html,subdomain plus dots and digit in path
+Baseline (9 feat @ 0.50),MLP,0.5,0,1,0.6192,https://mail.google.com,subdomain no path
+Baseline (9 feat @ 0.50),MLP,0.5,0,1,0.8248,https://scholar.google.com,subdomain no path
+Baseline (9 feat @ 0.50),MLP,0.5,0,1,0.8802,https://news.ycombinator.com,subdomain no path
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzx.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzz.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzv.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzu.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzt.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzr.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzo.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzi.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rze.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rzc.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1603,https://www.brt-rza.eu.cc/it/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.0915,https://pitsm.eu.cc/consegna/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1609,https://monespacevideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1609,https://monespacevideos.com/api,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1609,https://monespacevideos.com/captcha,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1609,https://monespacesvideos.com/,phishing_feed
+Baseline (9 feat @ 0.50),MLP,0.5,1,0,0.1609,https://monespacesvideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzx.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzz.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzv.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzu.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzt.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzr.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzo.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzi.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rze.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rzc.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://www.brt-rza.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://pitsm.eu.cc/consegna/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://monespacevideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://monespacevideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://monespacevideos.com/captcha,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://monespacesvideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,1,0,0.0,https://monespacesvideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,0,1,1.0,https://en.wikipedia.org/wiki/Phishing,subdomain plus path
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,0,1,0.6,https://docs.python.org/3/library/urllib.parse.html,subdomain plus dots and digit in path
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,0,1,1.0,https://mail.google.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,0,1,1.0,https://scholar.google.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,0,1,0.8,https://news.ycombinator.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzx.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzz.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzv.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzu.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzt.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzr.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzo.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzi.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rze.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rzc.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://www.brt-rza.eu.cc/it/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.0,https://pitsm.eu.cc/consegna/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.0,https://monespacevideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.0,https://monespacevideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.0,https://monespacevideos.com/captcha,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://monespacesvideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,1,0,0.4,https://monespacesvideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.7896,https://en.wikipedia.org/wiki/Phishing,subdomain plus path
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.7367,https://docs.python.org/3/library/urllib.parse.html,subdomain plus dots and digit in path
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.9436,https://mail.google.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.9564,https://scholar.google.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.9639,https://news.ycombinator.com,subdomain no path
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,0,1,0.3953,https://www.daraz.pk,Pakistani e-commerce with www
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1546,https://pitsm.eu.cc/consegna/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1818,https://monespacevideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1818,https://monespacevideos.com/api,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1818,https://monespacevideos.com/captcha,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1834,https://monespacesvideos.com/,phishing_feed
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,1,0,0.1834,https://monespacesvideos.com/api,phishing_feed

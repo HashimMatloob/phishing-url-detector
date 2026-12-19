@@ -1,5 +1,6 @@
-"""Quick smoke tests for host normalization, input validation, and Experiment B models."""
+"""Quick smoke tests for host normalization, shared B2 features, validation, and models."""
 
+import json
 from pathlib import Path
 
 import joblib
@@ -53,7 +54,7 @@ def test_app_validation():
     assert clean == "https://www.dawn.com/news"
 
 
-def test_exp_b_models_relative_paths():
+def test_exp_b_models_preserved():
     models_dir = Path("models") / "exp_b"
     scaler = joblib.load(models_dir / "scaler.joblib")
     feature_names = joblib.load(models_dir / "feature_names.joblib")
@@ -75,9 +76,42 @@ def test_exp_b_models_relative_paths():
     assert len(realistic_df) >= 25
 
 
+def test_exp_b2_shared_features_and_models():
+    models_dir = Path("models") / "exp_b2"
+    scaler = joblib.load(models_dir / "scaler.joblib")
+    feature_names = joblib.load(models_dir / "feature_names.joblib")
+    top_tlds = json.loads((models_dir / "top_tlds.json").read_text(encoding="utf-8"))
+    thresholds = json.loads((models_dir / "thresholds.json").read_text(encoding="utf-8"))
+    mlp = joblib.load(models_dir / "mlp.joblib")
+
+    assert len(top_tlds) == 20
+    assert len(feature_names) == 30
+    assert thresholds == {"Naive Bayes": 0.05, "kNN": 0.5, "MLP": 0.3}
+
+    ex = URLFeatureExtractor()
+    dawn_feats = ex.extract_host_tld_features("https://www.dawn.com/news", top_tlds)
+    assert list(dawn_feats.keys()) == feature_names
+    assert dawn_feats["tld_com"] == 1
+    assert dawn_feats["tld_other"] == 0
+
+    eucc_feats = ex.extract_host_tld_features("https://www.brt-rzc.eu.cc/it/", top_tlds)
+    assert eucc_feats["tld_other"] == 1
+    assert sum(eucc_feats[f"tld_{t}"] for t in top_tlds) == 0
+
+    df_a = pd.DataFrame([ex.extract_host_tld_features("https://hec.gov.pk", top_tlds)], columns=feature_names)
+    df_b = pd.DataFrame(
+        [ex.extract_host_tld_features("https://www.hec.gov.pk/english/services/", top_tlds)],
+        columns=feature_names,
+    )
+    prob_a = float(mlp.predict_proba(scaler.transform(df_a))[0][1])
+    prob_b = float(mlp.predict_proba(scaler.transform(df_b))[0][1])
+    assert abs(prob_a - prob_b) < 1e-9
+
+
 if __name__ == "__main__":
     test_normalize_host()
     test_extract_host_features_and_warnings()
     test_app_validation()
-    test_exp_b_models_relative_paths()
+    test_exp_b_models_preserved()
+    test_exp_b2_shared_features_and_models()
     print("All quick tests passed!")

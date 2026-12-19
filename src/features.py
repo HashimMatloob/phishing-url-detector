@@ -219,10 +219,8 @@ class URLFeatureExtractor:
         # 5. Return the normalized host
         return host
 
-    def extract_host_features(self, url):
-        """Extract the 9 host-only features for Experiment B as an ordered dict."""
-        host = self.normalize_host(url)
-
+    def _features_from_normalized_host(self, host):
+        """Compute the 9 base host-only features from an already normalized host."""
         host_length = len(host)
         dot_count = host.count(".")
         hyphen_count = host.count("-")
@@ -253,6 +251,47 @@ class URLFeatureExtractor:
         # Return in the exact order of the feature-names list, because the scaler
         # and models read columns by position, not by name
         return {name: values[name] for name in self.HOST_FEATURE_NAMES}
+
+    def extract_host_features(self, url):
+        """Extract the 9 host-only features for Experiment B as an ordered dict."""
+        host = self.normalize_host(url)
+        return self._features_from_normalized_host(host)
+
+    @classmethod
+    def extract_tld_from_host(cls, normalized_host):
+        """Return the final TLD label from a normalized host, or '' for IPs/no dots."""
+        host = str(normalized_host or "").strip().lower()
+        if not host or "." not in host or cls._IPV4_PATTERN.search(host):
+            return ""
+        return host.split(".")[-1]
+
+    def host_tld_features_from_host(self, normalized_host, top_tlds):
+        """Shared Experiment B2 extractor: 9 host features + one-hot top TLDs + tld_other."""
+        host = str(normalized_host or "").strip().lower()
+        features = self._features_from_normalized_host(host)
+
+        tld = self.extract_tld_from_host(host)
+        matched = False
+        for candidate in top_tlds:
+            col_name = f"tld_{candidate}"
+            if tld == candidate:
+                features[col_name] = 1
+                matched = True
+            else:
+                features[col_name] = 0
+        features["tld_other"] = 0 if matched else 1
+        return features
+
+    def extract_host_tld_features(self, url, top_tlds):
+        """Normalize URL and extract Experiment B2 features (shared by training and app)."""
+        host = self.normalize_host(url)
+        return self.host_tld_features_from_host(host, top_tlds)
+
+    def extract_host_tld_dataframe(self, urls, top_tlds):
+        """Extract Experiment B2 features for a collection of raw URLs."""
+        col_order = self.host_feature_names + [f"tld_{t}" for t in top_tlds] + ["tld_other"]
+        records = [self.extract_host_tld_features(u, top_tlds) for u in urls]
+        return pd.DataFrame(records, columns=col_order)
 
     def extract_host_dataframe(self, urls):
         """Extract the 9 host-only features for an iterable/Series of URLs."""

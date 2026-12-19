@@ -1,0 +1,7 @@
+feature,legit_mean,legit_median,phish_mean,phish_median,stump_acc,stump_rec,stump_f1,suspicious_flag,bias_note
+host_entropy,3.3051,3.3464,3.6132,3.625,0.7153,0.3328,0.4734,False,"Note: longer or random phishing domains have higher entropy, though legitimate multi-word brands can too."
+vowel_ratio,0.369,0.3704,0.3463,0.3571,0.6255,0.1202,0.1981,False,"Note: random consonant strings (e.g., brt-rzc) lower vowel ratio, though abbreviations in PhiUSIIL can vary."
+max_consonant_run,2.5893,2.0,3.1545,3.0,0.6371,0.0689,0.1274,False,"Note: random-looking DGA subdomains push consonant runs up, though some legit brand/acronym hosts also cluster consonants."
+max_digit_run,0.0514,0.0,1.4349,0.0,0.7378,0.3659,0.5177,False,Note: digit runs strongly reflect generated phishing subdomains vs. clean brand homepages in PhiUSIIL.
+token_count,2.2407,2.0,3.3239,3.0,0.7254,0.6347,0.64,False,Note: PhiUSIIL phishing URLs contain more subdomains/hyphens while legitimate Tranco homepages stay shorter.
+max_token_length,10.4941,10.0,11.7128,10.0,0.6254,0.0263,0.0513,False,"Note: reflects brand/keyword chunk length, which can differ between sampled homepages and phishing URLs."

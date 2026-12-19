@@ -1,0 +1,12 @@
+feature,legit_mean,legit_median,phish_mean,phish_median,stump_acc,stump_rec,stump_f1,suspicious_flag,bias_note
+tld_com,0.5115,1.0,0.4443,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_org,0.1209,0.0,0.0241,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_net,0.0316,0.0,0.0286,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_app,0.0014,0.0,0.0743,0.0,0.6375,0.0595,0.1121,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_uk,0.0443,0.0,0.0029,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_co,0.0036,0.0,0.0502,0.0,0.6326,0.0484,0.0921,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_de,0.0244,0.0,0.0062,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_ru,0.0072,0.0,0.0316,0.0,0.6226,0.0276,0.0533,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_au,0.0193,0.0,0.004,0.0,0.6154,0.0,0.0,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_io,0.0034,0.0,0.0227,0.0,0.6216,0.0221,0.043,False,Warning: TLD mix reflects how PhiUSIIL sampled popular legit sites vs. phishing feeds.
+tld_other,0.2325,0.0,0.3112,0.0,0.6154,0.0,0.0,False,Warning: rare/country TLDs vary between Tranco legit sites and phishing feeds.

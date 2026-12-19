@@ -32,8 +32,8 @@ def load_css(css_path=STYLE_PATH):
 
 
 @st.cache_resource
-def load_artifacts(models_dir=Path("models") / "exp_b"):
-    """Load saved scaler, models, feature order, and class averages once."""
+def load_artifacts(models_dir=Path("models") / "exp_b2"):
+    """Load saved scaler, models, feature order, TLD list, thresholds, and class means."""
     models_dir = Path(models_dir)
     artifacts = {
         "extractor": URLFeatureExtractor(),
@@ -41,6 +41,8 @@ def load_artifacts(models_dir=Path("models") / "exp_b"):
         "feature_names": joblib.load(models_dir / "feature_names.joblib"),
         "best_model_name": joblib.load(models_dir / "best_model_name.joblib"),
         "class_means": joblib.load(models_dir / "class_feature_means.joblib"),
+        "top_tlds": joblib.load(models_dir / "top_tlds.joblib"),
+        "thresholds": joblib.load(models_dir / "thresholds.joblib"),
         "models": {
             "Naive Bayes": joblib.load(models_dir / "naive_bayes.joblib"),
             "kNN": joblib.load(models_dir / "knn.joblib"),
@@ -50,7 +52,7 @@ def load_artifacts(models_dir=Path("models") / "exp_b"):
     return artifacts
 
 
-def safe_load_artifacts(models_dir=Path("models") / "exp_b"):
+def safe_load_artifacts(models_dir=Path("models") / "exp_b2"):
     """Load model artifacts and return (artifacts_or_None, error_message_or_None)."""
     try:
         return load_artifacts(models_dir), None
@@ -123,10 +125,10 @@ def render_precheck_overview():
         st.markdown(
             f'<div class="grad-shell grad-shell-hover corner-marks td-reveal td-d1">{CORNER_MARKERS_HTML}'
             '<div class="grad-inner td-overview-inner">'
-            '<div class="mono-rail"><span>ARC // PIPELINE</span><span class="mono-rail-muted">9 HOST FEATURES</span></div>'
+            '<div class="mono-rail"><span>ARC // PIPELINE</span><span class="mono-rail-muted">30 HOST + TLD FEATURES</span></div>'
             "<h3>Domain-Text Analysis + Heuristic Warnings</h3>"
             "<p>1. Your URL is normalized to its domain (stripping <code>https://</code>, <code>www.</code>, and <code>/path</code>).</p>"
-            "<p>2. Nine host-only features are scaled and scored by <strong>Naive Bayes</strong>, <strong>kNN</strong>, and <strong>MLP</strong>.</p>"
+            "<p>2. Thirty host and Top-20 TLD features are scaled and scored by <strong>Naive Bayes</strong>, <strong>kNN</strong>, and <strong>MLP</strong>.</p>"
             "<p>3. Separate heuristic checks scan the raw URL for non-HTTPS, <code>@</code>, keywords, subdomains, and shorteners.</p>"
             "</div></div>",
             unsafe_allow_html=True,
@@ -190,7 +192,7 @@ def main():
     if artifacts is None:
         st.error(
             f"Could not load saved model files ({load_error}). "
-            "Check that `models/exp_b/` exists and try again."
+            "Check that `models/exp_b2/` exists and try again."
         )
         render_footer()
         return
@@ -240,6 +242,8 @@ def main():
     models = artifacts["models"]
     best_model_name = artifacts["best_model_name"]
     class_means = artifacts["class_means"]
+    top_tlds = artifacts["top_tlds"]
+    thresholds = artifacts["thresholds"]
 
     # Real scan sequence with brief pauses so each step is visible before collapsing
     with st.status("Scanning URL text...", expanded=True) as scan_status:
@@ -247,8 +251,8 @@ def main():
         normalized_host = extractor.normalize_host(clean_url)
         time.sleep(0.25)
 
-        scan_status.write("2/4 Extracting 9 host-only features...")
-        host_features = extractor.extract_host_features(clean_url)
+        scan_status.write(f"2/4 Extracting {len(feature_names)} host + TLD features...")
+        host_features = extractor.extract_host_tld_features(clean_url, top_tlds)
         time.sleep(0.25)
 
         scan_status.write("3/4 Scaling features with training StandardScaler...")
@@ -259,8 +263,10 @@ def main():
         scan_status.write("4/4 Running Naive Bayes, kNN, and MLP...")
         predictions = {}
         for name, model in models.items():
-            pred_label = int(model.predict(row_scaled)[0])
-            phish_prob = float(model.predict_proba(row_scaled)[0][1])
+            class1_idx = list(model.classes_).index(1)
+            phish_prob = float(model.predict_proba(row_scaled)[0][class1_idx])
+            threshold = float(thresholds[name])
+            pred_label = 1 if phish_prob >= threshold else 0
             predictions[name] = (pred_label, phish_prob)
         time.sleep(0.25)
 
@@ -375,6 +381,7 @@ def main():
         fill_cls = "td-prob-fill-danger" if pred_label == 1 else "td-prob-fill-safe"
         bar_pct = max(0.0, min(100.0, phish_prob * 100.0))
         primary_badge = '<span class="td-primary-badge">Primary</span>' if is_primary else ""
+        cutoff_pct = float(thresholds[name]) * 100.0
         with col:
             st.markdown(
                 f'<div class="{shell_cls}">'
@@ -384,7 +391,7 @@ def main():
                 f"{primary_badge}"
                 "</div>"
                 f'<div class="td-model-verdict">{escape(verdict_text)}</div>'
-                f'<div class="td-model-prob {prob_cls}">{phish_prob * 100:.1f}% phishing</div>'
+                f'<div class="td-model-prob {prob_cls}">{phish_prob * 100:.1f}% phishing (cutoff {cutoff_pct:.0f}%)</div>'
                 '<div class="td-prob-track">'
                 f'<div class="td-prob-fill {fill_cls}" style="width: {bar_pct:.1f}%;"></div>'
                 "</div>"
@@ -401,7 +408,7 @@ def main():
         plt.close(fig)
 
     with row3_right:
-        render_mono_rail("VEC // EXTRACTED FEATURES", "9 HOST INPUTS", "td-reveal td-d5")
+        render_mono_rail("VEC // EXTRACTED FEATURES", f"{len(feature_names)} HOST + TLD INPUTS", "td-reveal td-d5")
         feat_table = pd.DataFrame(
             {"Feature": list(host_features.keys()), "Value": list(host_features.values())}
         )

@@ -1,0 +1,7 @@
+version,change,n_iter,train_time_s,train_f1,val_f1,f1_gap,val_accuracy,val_precision,val_recall
+V1 (Baseline Defaults),"Library defaults: (100,), alpha=0.0001, lr=0.001, max_iter=200",95,15.997,0.7212,0.7155,0.0057,0.82,0.9123,0.5886
+V2 (Capacity +),"hidden_layer_sizes: (100,) -> (128, 64)",102,37.625,0.7273,0.7221,0.0052,0.8209,0.8952,0.6051
+V3 (Capacity 2-layer med),"hidden_layer_sizes: (100,) -> (64, 32)",101,22.096,0.7232,0.7175,0.0057,0.8201,0.9062,0.5938
+V4 (Alpha +),"From V2, alpha: 0.0001 -> 0.001",88,32.658,0.7226,0.7176,0.005,0.8209,0.9114,0.5918
+V5 (LR +),"From V2, learning_rate_init: 0.001 -> 0.003",116,45.848,0.7258,0.7152,0.0106,0.8193,0.9075,0.5902
+V6 (LR -),"From V2, learning_rate_init: 0.001 -> 0.0005",102,55.473,0.7268,0.7231,0.0037,0.821,0.8926,0.6077

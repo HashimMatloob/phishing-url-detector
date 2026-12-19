@@ -18,7 +18,7 @@ I built this as a course ML project comparing **Gaussian Naive Bayes**, **k-Near
 
 ## UI Design
 
-The app uses a **neobrutalist** visual style with a warm off-white background (`#FBFBF9`), saturated accent colors (`#FDC800` yellow, `#432DD7` indigo, `#16A34A` green, `#D97706` amber, `#DC2626` red), `3px` dark `#1C293C` borders, hard zero-blur offset shadows, offline-safe sans/monospace font stacks, and a clean single-column layout. Base Streamlit theme colors live in `.streamlit/config.toml`, custom CSS rules live in `assets/style.css`, and the Matplotlib chart styling lives in `src/plots.py`. The `design/` reference folder is gitignored and never read at runtime.
+The app uses a **Monochrome Tech Dark + 1px Border Gradient** interface (`#07080A` canvas, `#0D1014` panel surfaces, `#F0F2F5` primary text, hairline `1px` borders, corner square markers, and semantic accents `#34D399` safe / `#F87171` danger / `#FBBF24` caution). Base Streamlit theme colors live in `.streamlit/config.toml`, custom CSS rules live in `assets/style.css`, and the matching Matplotlib chart styling lives in `src/plots.py`. The `design/` reference folder is gitignored and never read at runtime.
 
 ---
 
@@ -84,33 +84,67 @@ To fix this honestly without hiding behind UI notes, I ran two experiments:
 
 ---
 
+## Experiments
+
+Across the project we ran three progressive ML experiments (saving all artifacts separately so earlier baselines remain intact):
+
+1. **Experiment A (`models/exp_a/`, frozen baseline):** 14 raw-URL features (`99.7%` PhiUSIIL F1, but broke on real URLs due to collection bias).
+2. **Experiment B (`models/exp_b/`, debiased host-only):** 9 host character-count features on deduplicated hosts (`MLP F1 = 0.7203 ± 0.0082` on PhiUSIIL; `23/45` and `F1 = 0.2143` on the realistic set). Ceiling analysis ([src/exp_b2_ceiling.py](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/src/exp_b2_ceiling.py)) showed an `82.38%` majority-class accuracy ceiling from label collisions across those 9 counts.
+3. **Experiment B2 (`models/exp_b2/`, active in `app.py`):** Validation-driven tuning (`32k` train / `8k` val, `10k` test & realistic set held out):
+   - Kept **B1 (`9` host features + Top-20 one-hot TLDs + `tld_other`)** selected strictly on training rows, paired with validation-chosen thresholds (`Naive Bayes: 0.05`, `kNN: 0.50`, `MLP: 0.30`).
+   - Rejected text-shape batch `B2` / `B2-lite` after a 3-seed validation check showed `< +0.01` tuned F1 gain (`+0.0041` / `+0.0047`).
+   - **Final 5-run PhiUSIIL test F1:** `NB 0.6004 ± 0.0034`, `kNN 0.7395 ± 0.0037`, `MLP 0.7498 ± 0.0049`.
+   - **Realistic set (`45` URLs):** MLP improved from `23/45` (`F1 = 0.2143`) to `33/45` (`F1 = 0.7000`), catching `14/20` phishing URLs (with caveats documented in `docs/experiment_log.md`).
+
+Full logs and viva Q&As live in [docs/experiment_log.md](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/docs/experiment_log.md) and [docs/viva_notes.md](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/docs/viva_notes.md).
+
+### Commands to Rerun Each Experiment B2 Script
+```bash
+python -m src.exp_b2_ceiling
+python -m src.exp_b2_thresholds
+python -m src.exp_b2_step2_b1
+python -m src.exp_b2_step2_b2
+python -m src.exp_b2_step2_compare_b2
+python -m src.exp_b2_step2_b3
+python -m src.exp_b2_step3_eval
+python -m src.exp_b2_save_models
+```
+
+---
+
 ## Project Structure
 
 ```text
 phishing-url-detector/
 ├── .streamlit/
-│   └── config.toml          # Base Streamlit light theme colors
+│   └── config.toml          # Base Streamlit dark theme colors
 ├── assets/
-│   └── style.css            # Neobrutalist CSS tokens and component styles
-├── app.py                   # Single-page Streamlit web app (Experiment B)
-├── tests_quick.py           # Quick unit checks for normalization, validation, and models
+│   └── style.css            # Monochrome tech-dark + 1px border gradient styles
+├── app.py                   # Single-page Streamlit web app (uses models/exp_b2/)
+├── tests_quick.py           # Unit checks for normalization, shared B2 features, validation, models
 ├── requirements.txt         # Python dependencies (CSS tested on streamlit==1.67.0)
+├── docs/
+│   ├── experiment_log.md    # Step-by-step exp_b2 log, tables, decisions, and limitations
+│   └── viva_notes.md        # 15 viva Q&As grounded in project results
 ├── notes.md                 # Learning log and phase-by-phase notes
 ├── src/
 │   ├── data.py              # Load PhiUSIIL CSV, flip labels, dedupe by host, load realistic set
-│   ├── features.py          # URLFeatureExtractor (Exp A, Exp B host normalization, explain())
+│   ├── features.py          # URLFeatureExtractor (Exp A, Exp B, shared Exp B2 host+TLD, explain())
 │   ├── models.py            # ModelTrainer (50k stratified sample, train-only StandardScaler)
 │   ├── evaluate.py          # Evaluator (5-seed evaluation, permutation importance, joblib save)
 │   ├── plots.py             # Matplotlib charts for exploration, evaluation, and Streamlit
-│   ├── bias_check.py        # Step 1: Reproduce PhiUSIIL collection bias
-│   ├── freeze_exp_a.py      # Step 2: Save frozen Experiment A baseline
-│   ├── train_exp_b.py       # Step 3: Leakage check + 5-seed Experiment B training
-│   └── compare_experiments.py # Step 5: Compare Exp A vs B on PhiUSIIL & realistic URLs
+│   ├── bias_check.py        # Reproduce PhiUSIIL collection bias
+│   ├── freeze_exp_a.py      # Save frozen Experiment A baseline
+│   ├── train_exp_b.py       # Leakage check + 5-seed Experiment B training
+│   ├── compare_experiments.py # Compare Exp A vs B on PhiUSIIL & realistic URLs
+│   ├── tune_mlp.py          # Validation-carved 6-version MLP tuning experiment
+│   └── exp_b2_*.py          # Ceiling, thresholds, feature batches (B1/B2/B3), Step 3 & model saver
 ├── models/
 │   ├── exp_a/               # Frozen Experiment A models and scaler
-│   └── exp_b/               # Active Experiment B models and scaler
+│   ├── exp_b/               # Previous 9-feature Experiment B models and scaler
+│   └── exp_b2/              # Active Experiment B2 models, Top-20 TLDs, and tuned thresholds
 ├── plots/                   # Phase 3 & Phase 5 charts and CSVs
-└── results/                 # Bias check, Exp A vs B comparison tables, and PNG charts
+└── results/                 # Bias check, Exp A/B/B2 CSV tables, and PNG charts
 ```
 
 ---
@@ -127,7 +161,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Run the Streamlit web app
-Saved Experiment B models are already in `models/exp_b/`, so you can launch the app immediately:
+Saved Experiment B2 (`B1 Top 20 TLDs`) models, TLD list, and tuned thresholds are already in `models/exp_b2/`, so you can launch the app immediately:
 ```bash
 streamlit run app.py
 ```
@@ -145,4 +179,5 @@ python -m src.bias_check
 python -c "from src.features import build_and_save_features, build_and_save_host_features; build_and_save_features(); build_and_save_host_features()"
 python -m src.train_exp_b
 python -m src.compare_experiments
+python -m src.exp_b2_save_models
 ```

@@ -1,0 +1,7 @@
+Experiment,Model,Threshold,Correct,Accuracy,Precision,Recall,F1
+Baseline (9 feat @ 0.50),Naive Bayes,0.5,28/45,0.6222,1.0,0.15,0.2609
+Baseline (9 feat @ 0.50),kNN,0.5,23/45,0.5111,0.375,0.15,0.2143
+Baseline (9 feat @ 0.50),MLP,0.5,23/45,0.5111,0.375,0.15,0.2143
+B1 (Top20 TLDs @ tuned thr),Naive Bayes,0.05,28/45,0.6222,1.0,0.15,0.2609
+B1 (Top20 TLDs @ tuned thr),kNN,0.5,23/45,0.5111,0.375,0.15,0.2143
+B1 (Top20 TLDs @ tuned thr),MLP,0.3,33/45,0.7333,0.7,0.7,0.7

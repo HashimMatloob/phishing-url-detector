@@ -10,7 +10,7 @@ def get_url_length(url):
 
 
 def count_dots(url):
-    """Return total number of '.' characters in the URL."""
+    """Return total number of '.' characters in the URL."""        
     return url.count('.')
 
 
