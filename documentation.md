@@ -1,1 +1,0 @@
-starting off the journey of learn and build of a phishing url detector web app backed by a trained ml model
