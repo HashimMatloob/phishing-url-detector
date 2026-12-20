@@ -1,0 +1,48 @@
+url,label,note
+https://google.com,0,global search no www
+https://www.wikipedia.org,0,global reference with www
+https://en.wikipedia.org/wiki/Phishing,0,subdomain plus path
+https://github.com,0,developer platform no www
+https://github.com/scikit-learn/scikit-learn,0,no www plus deep path
+https://docs.python.org/3/library/urllib.parse.html,0,subdomain plus dots and digit in path
+https://stackoverflow.com/questions,0,no www plus path
+https://mail.google.com,0,subdomain no path
+https://scholar.google.com,0,subdomain no path
+https://news.ycombinator.com,0,subdomain no path
+https://www.bbc.com/news,0,www plus path
+https://www.amazon.com/gp/bestsellers,0,www plus path
+https://www.youtube.com/watch?v=dQw4w9WgXcQ,0,www plus query parameter
+https://www.coursera.org/browse,0,www plus path
+http://info.cern.ch,0,legitimate http site no www
+http://neverssl.com,0,legitimate http site no www
+http://example.org/about,0,legitimate http site with path
+https://hec.gov.pk,0,Pakistani gov site no www
+https://www.hec.gov.pk/english/services/,0,Pakistani gov site with www and path
+https://www.dawn.com/news,0,Pakistani news with www and path
+https://nadra.gov.pk,0,Pakistani gov site no www
+https://www.nust.edu.pk,0,Pakistani university with www
+https://lums.edu.pk/admissions,0,Pakistani university no www with path
+https://www.sbp.org.pk,0,State Bank of Pakistan with www
+https://www.daraz.pk,0,Pakistani e-commerce with www
+# --- PASTE 15-25 PHISHING URLS BELOW THIS LINE (label = 1) ---
+https://www.brt-rzx.eu.cc/it/,1,phishing_feed
+https://www.brt-rzz.eu.cc/it/,1,phishing_feed
+https://www.brt-rzv.eu.cc/it/,1,phishing_feed
+https://www.brt-rzu.eu.cc/it/,1,phishing_feed
+https://www.brt-rzt.eu.cc/it/,1,phishing_feed
+https://www.brt-rzr.eu.cc/it/,1,phishing_feed
+https://www.brt-rzo.eu.cc/it/,1,phishing_feed
+https://www.brt-rzi.eu.cc/it/,1,phishing_feed
+https://www.brt-rze.eu.cc/it/,1,phishing_feed
+https://www.brt-rzc.eu.cc/it/,1,phishing_feed
+https://www.brt-rza.eu.cc/it/,1,phishing_feed
+https://allegrolokalnie.oferta51952852914525.cfd,1,phishing_feed
+https://pitsm.eu.cc/consegna/,1,phishing_feed
+https://allegrolokalnie.nr76832snb.lat/oferta/id-yp4d6-karta-graficzna-zotac-gaming-geforce-rtx-5060-8gb-gddr7-uzywana-bez-wad,1,phishing_feed
+http://allegrolokalnie.b892.lat,1,phishing_feed
+https://monespacevideos.com/,1,phishing_feed
+https://monespacevideos.com/api,1,phishing_feed
+https://monespacevideos.com/captcha,1,phishing_feed
+https://monespacesvideos.com/,1,phishing_feed
+https://monespacesvideos.com/api,1,phishing_feed
+

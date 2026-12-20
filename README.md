@@ -96,8 +96,6 @@ Across the project we ran three progressive ML experiments (saving all artifacts
    - **Final 5-run PhiUSIIL test F1:** `NB 0.6004 ± 0.0034`, `kNN 0.7395 ± 0.0037`, `MLP 0.7498 ± 0.0049`.
    - **Realistic set (`45` URLs):** MLP improved from `23/45` (`F1 = 0.2143`) to `33/45` (`F1 = 0.7000`), catching `14/20` phishing URLs (with caveats documented in `docs/experiment_log.md`).
 
-Full logs and viva Q&As live in [docs/experiment_log.md](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/docs/experiment_log.md) and [docs/viva_notes.md](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/docs/viva_notes.md).
-
 ### Commands to Rerun Each Experiment B2 Script
 ```bash
 python -m src.exp_b2_ceiling

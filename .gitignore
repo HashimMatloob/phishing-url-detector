@@ -1,5 +1,6 @@
 venv/
-data/
+data/*
+!data/realistic_test_urls.csv
 __pycache__/
 *.pyc
 Phishing URL Detector Project Guide.pdf
