@@ -1,4 +1,11 @@
-"""Step 4 helper: Train and save final Experiment B2 (B1 Top-20 TLDs) artifacts."""
+"""Step 4 helper: Train and save final Experiment B2 (B1 Top-20 TLDs) app artifacts.
+
+Trains the deployed model bundle on seed 4's 40,000-row training split (80% of the
+50,000 stratified sample, matching src/train_exp_b.py and Step 3). Because seeds 0-4
+draw different 80/20 splits of the same 50k sample, seed 4's 40k training rows overlap
+with seed 0's earlier tuning/test rows; the saved bundle is strictly for live app
+inference and is never re-evaluated on seed 0 splits.
+"""
 
 import json
 from pathlib import Path

@@ -76,13 +76,32 @@ def validate_url(raw_url):
             "Please include http:// or https:// at the start of the URL "
             "(for example: https://www.dawn.com/news).",
         )
-    parsed = urlparse(clean_url)
-    host = parsed.hostname or ""
-    if not host or "." not in host:
+    try:
+        parsed = urlparse(clean_url)
+        host = (parsed.hostname or "").strip().lower()
+        # Accessing parsed.port validates out-of-range or non-numeric ports (raises ValueError).
+        _ = parsed.port
+    except ValueError:
+        return (
+            clean_url,
+            "Please enter a valid URL (malformed brackets, host, or port).",
+        )
+
+    host_no_trailing_dot = host[:-1] if host.endswith(".") else host
+    labels = host_no_trailing_dot.split(".")
+    if len(labels) < 2 or any(not lbl for lbl in labels):
         return (
             clean_url,
             "Please enter a valid domain name (for example: https://hec.gov.pk).",
         )
+    for lbl in labels:
+        if lbl.startswith("-") or lbl.endswith("-") or not all(
+            ch.isalnum() or ch == "-" for ch in lbl
+        ):
+            return (
+                clean_url,
+                "Please enter a valid domain name (labels can only use letters, digits, and inner hyphens).",
+            )
     return clean_url, None
 
 
@@ -381,7 +400,6 @@ def main():
         fill_cls = "td-prob-fill-danger" if pred_label == 1 else "td-prob-fill-safe"
         bar_pct = max(0.0, min(100.0, phish_prob * 100.0))
         primary_badge = '<span class="td-primary-badge">Primary</span>' if is_primary else ""
-        cutoff_pct = float(thresholds[name]) * 100.0
         with col:
             st.markdown(
                 f'<div class="{shell_cls}">'
@@ -391,7 +409,7 @@ def main():
                 f"{primary_badge}"
                 "</div>"
                 f'<div class="td-model-verdict">{escape(verdict_text)}</div>'
-                f'<div class="td-model-prob {prob_cls}">{phish_prob * 100:.1f}% phishing (cutoff {cutoff_pct:.0f}%)</div>'
+                f'<div class="td-model-prob {prob_cls}">{phish_prob * 100:.1f}% phishing</div>'
                 '<div class="td-prob-track">'
                 f'<div class="td-prob-fill {fill_cls}" style="width: {bar_pct:.1f}%;"></div>'
                 "</div>"

@@ -47,10 +47,10 @@ Every single legitimate row in PhiUSIIL was collected as an `https://www.` homep
 To fix this honestly without hiding behind UI notes, I ran two experiments:
 
 - **Experiment A (Frozen baseline, `models/exp_a/`):** All 14 raw-URL features (including HTTPS, path length, query chars, subdomains, `@`, keywords).
-- **Experiment B (Debiased, `models/exp_b/` — used in `app.py`):**
+- **Experiment B (Debiased 9-feature baseline, `models/exp_b/` — superseded by Experiment B2 in `app.py`):**
   1. `normalize_host()` lowercases the URL, discards scheme, port, `user@`, path, query, and fragment, and strips a leading `www.`.
   2. Trains on **9 host-only features** (`host_length`, `dot_count`, `hyphen_count`, `digit_count`, `digit_ratio`, `special_char_count`, `has_ip`, `has_punycode`, `tld_length`).
-  3. **Deduplicates by normalized host** (`235,795` → `219,036` rows; dropped `58` conflicting hosts that appeared with both labels and `16,600` duplicate-host rows) so the same domain never leaks between train and test.
+  3. **Deduplicates by normalized host** (`235,795` → `219,036` rows; dropped `58` conflicting hosts that appeared with both labels and `16,600` duplicate-host rows) so the same normalized hostname never leaks between train and test *(note: sibling subdomains of the same parent domain can still appear across splits—examined directly in Batch B3)*.
   4. Keeps raw-URL checks (`https`, `path_length`, `@`, `keywords`, `subdomains`, `shorteners`) strictly in the `explain()` warning panel.
 
 ### Results Comparison
@@ -66,7 +66,7 @@ To fix this honestly without hiding behind UI notes, I ran two experiments:
 | **Exp B (Host-Only)** | kNN | `0.7963 ± 0.0103` | `0.7967 ± 0.0364` | `0.6342 ± 0.0182` | `0.7055 ± 0.0083` |
 | **Exp B (Host-Only)** | MLP | `0.8214 ± 0.0026` | `0.9061 ± 0.0117` | `0.5980 ± 0.0162` | `0.7203 ± 0.0082` |
 
-**2. Held-Out Realistic Test Set (`45` URLs: `25` varied legitimate URLs + `20` phishing-feed URLs):**
+**2. Held-Out Realistic Smoke Test (`45` URLs: `25` varied legitimate URLs + `20` phishing-feed URLs — directional sanity check, `1` phishing URL = `5.0` recall points):**
 
 | Experiment | Model | Accuracy | Precision | Recall | F1 |
 | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -89,12 +89,12 @@ To fix this honestly without hiding behind UI notes, I ran two experiments:
 Across the project we ran three progressive ML experiments (saving all artifacts separately so earlier baselines remain intact):
 
 1. **Experiment A (`models/exp_a/`, frozen baseline):** 14 raw-URL features (`99.7%` PhiUSIIL F1, but broke on real URLs due to collection bias).
-2. **Experiment B (`models/exp_b/`, debiased host-only):** 9 host character-count features on deduplicated hosts (`MLP F1 = 0.7203 ± 0.0082` on PhiUSIIL; `23/45` and `F1 = 0.2143` on the realistic set). Ceiling analysis ([src/exp_b2_ceiling.py](file:///home/hashim/Desktop/IAI_Labs/project/phishing-url-detector/src/exp_b2_ceiling.py)) showed an `82.38%` majority-class accuracy ceiling from label collisions across those 9 counts.
+2. **Experiment B (`models/exp_b/`, debiased host-only):** 9 host character-count features on deduplicated hosts (`MLP F1 = 0.7203 ± 0.0082` on PhiUSIIL; `23/45` and `F1 = 0.2143` on the realistic smoke test). Ceiling analysis ([src/exp_b2_ceiling.py](src/exp_b2_ceiling.py)) showed an `82.38%` majority-class accuracy ceiling from label collisions across those 9 counts.
 3. **Experiment B2 (`models/exp_b2/`, active in `app.py`):** Validation-driven tuning (`32k` train / `8k` val, `10k` test & realistic set held out):
    - Kept **B1 (`9` host features + Top-20 one-hot TLDs + `tld_other`)** selected strictly on training rows, paired with validation-chosen thresholds (`Naive Bayes: 0.05`, `kNN: 0.50`, `MLP: 0.30`).
    - Rejected text-shape batch `B2` / `B2-lite` after a 3-seed validation check showed `< +0.01` tuned F1 gain (`+0.0041` / `+0.0047`).
    - **Final 5-run PhiUSIIL test F1:** `NB 0.6004 ± 0.0034`, `kNN 0.7395 ± 0.0037`, `MLP 0.7498 ± 0.0049`.
-   - **Realistic set (`45` URLs):** MLP improved from `23/45` (`F1 = 0.2143`) to `33/45` (`F1 = 0.7000`), catching `14/20` phishing URLs (with caveats documented in `docs/experiment_log.md`).
+   - **Realistic smoke test (`45` URLs):** MLP improved from `23/45` (`F1 = 0.2143`) to `33/45` (`F1 = 0.7000`), catching `14/20` phishing URLs. Because this small hand-curated set has only `20` phishing URLs (`11` from one `brt-rz*.eu.cc` campaign), it acts as a directional smoke test rather than a broad real-world benchmark.
 
 ### Commands to Rerun Each Experiment B2 Script
 ```bash
@@ -148,7 +148,7 @@ phishing-url-detector/
 
 ### 1. Clone and install dependencies
 ```bash
-git clone <your-repo-url>
+git clone <https://github.com/HashimMatloob/phishing-url-detector.git>
 cd phishing-url-detector
 python -m venv venv
 source venv/bin/activate        # On Windows: venv\Scripts\activate

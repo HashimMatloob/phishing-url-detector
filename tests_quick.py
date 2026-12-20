@@ -33,6 +33,9 @@ def test_extract_host_features_and_warnings():
     assert empty_feats["host_length"] == 0
     assert empty_feats["digit_ratio"] == 0.0
     assert ex.explain("") == ["URL is empty."]
+    assert ex.explain(None) == ["URL is empty."]
+    assert ex.explain("http://[bad") == ["Connection is not HTTPS."]
+    assert isinstance(ex.extract("http://[bad"), dict)
 
     assert ex.extract_host_features("https://www.hec.gov.pk") == ex.extract_host_features(
         "https://hec.gov.pk/english/services/"
@@ -49,6 +52,16 @@ def test_app_validation():
     assert err_space is not None
     _, err_scheme = validate_url("dawn.com/news")
     assert err_scheme is not None
+    _, err_bracket = validate_url("http://[bad")
+    assert err_bracket is not None
+    _, err_port = validate_url("http://example.com:99999/login")
+    assert err_port is not None
+    _, err_dot_com = validate_url("https://.com")
+    assert err_dot_com is not None
+    _, err_underscore = validate_url("https://exa_mple.com")
+    assert err_underscore is not None
+    _, err_leading_hyphen = validate_url("https://-example.com")
+    assert err_leading_hyphen is not None
     clean, err_ok = validate_url("  https://www.dawn.com/news  ")
     assert err_ok is None
     assert clean == "https://www.dawn.com/news"

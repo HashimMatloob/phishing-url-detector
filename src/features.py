@@ -92,13 +92,17 @@ class URLFeatureExtractor:
     @staticmethod
     def _clean_and_parse(url):
         """Normalize whitespace and parse URL into (clean_url, parsed, hostname)."""
-        clean_url = str(url).strip()
+        clean_url = str(url or "").strip()
         # Add a temporary scheme only for parsing if the user omitted http://
         parse_target = clean_url
         if clean_url and "://" not in clean_url:
             parse_target = "http://" + clean_url
-        parsed = urlparse(parse_target)
-        hostname = (parsed.hostname or "").lower()
+        try:
+            parsed = urlparse(parse_target)
+            hostname = (parsed.hostname or "").lower()
+        except ValueError:
+            parsed = urlparse("")
+            hostname = ""
         return clean_url, parsed, hostname
 
     @classmethod
