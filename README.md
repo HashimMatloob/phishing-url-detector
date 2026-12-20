@@ -121,9 +121,6 @@ phishing-url-detector/
 ├── app.py                   # Single-page Streamlit web app (uses models/exp_b2/)
 ├── tests_quick.py           # Unit checks for normalization, shared B2 features, validation, models
 ├── requirements.txt         # Python dependencies (CSS tested on streamlit==1.67.0)
-├── docs/
-│   ├── experiment_log.md    # Step-by-step exp_b2 log, tables, decisions, and limitations
-│   └── viva_notes.md        # 15 viva Q&As grounded in project results
 ├── notes.md                 # Learning log and phase-by-phase notes
 ├── src/
 │   ├── data.py              # Load PhiUSIIL CSV, flip labels, dedupe by host, load realistic set
