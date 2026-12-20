@@ -5,7 +5,8 @@ A Streamlit web app and machine learning project that checks whether a pasted UR
 I built this as a course ML project comparing **Gaussian Naive Bayes**, **k-Nearest Neighbors (kNN)**, and an **MLP Neural Network** on the UCI **PhiUSIIL** dataset.
 
 ---
-
+## Live App
+[https://fishing-url-detector.streamlit.app/](https://fishing-url-detector.streamlit.app/)
 ## Features
 
 - **Single-page Streamlit UI (`app.py`):** Paste any URL (or click one of the two demo buttons) to get a verdict with phishing probability.
